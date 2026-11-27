@@ -15,6 +15,8 @@ import hashlib
 import shutil
 import subprocess
 import tempfile
+import threading
+from contextlib import contextmanager
 from ..database import document_store
 from .token_client import ShopifyTokenError, get_valid_shopify_token
 
@@ -48,6 +50,12 @@ _THEME_CLI_CACHE_DIR = Path(__file__).resolve().parents[3] / ".theme_cli_cache"
 # How long, after Shopify refuses theme writes for a shop, further theme uploads fail instantly
 # instead of each one retrying REST and GraphQL for several seconds.
 THEME_WRITE_BLOCK_SECONDS = 600
+
+# themeFilesUpsert and theme.files(filenames:) accept at most 50 files per request.
+THEME_FILES_PER_REQUEST = 50
+# How long a batched theme write may stay in Shopify's background job before the caller
+# falls back to writing the files one by one.
+THEME_UPSERT_JOB_TIMEOUT_SECONDS = 45.0
 
 # Suppress SSL warnings for development
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -122,6 +130,30 @@ class ShopifyUtils:
         self._theme_write_blocked_until: Dict[str, float] = {}
         # user_id -> shop GID (gid://shopify/Shop/...), for metafieldsSet owner ids.
         self._shop_gid_cache: Dict[str, str] = {}
+        # Per-thread credentials cache, active only inside credentials_scope().
+        self._scoped = threading.local()
+
+    @contextmanager
+    def credentials_scope(self):
+        """
+        Read the shop's credentials once for a whole multi-call job (e.g. a publish).
+
+        Without it every Shopify call reads the store row again. The cache lives on this
+        thread only and ends with the block, so other requests never see it.
+        """
+        outer = getattr(self._scoped, "credentials", None)
+        if outer is None:
+            self._scoped.credentials = {}
+        try:
+            yield
+        finally:
+            if outer is None:
+                self._scoped.credentials = None
+
+    def _forget_scoped_credentials(self) -> None:
+        cache = getattr(self._scoped, "credentials", None)
+        if cache:
+            cache.clear()
 
     def _to_gid(self, resource: str, resource_id: str) -> str:
         if not resource_id:
@@ -152,10 +184,15 @@ class ShopifyUtils:
 
     def _get_user_credentials(self, user_id: str) -> Dict[str, str]:
         """Get user-specific Shopify credentials from DynamoDB"""
+        scoped = getattr(self._scoped, "credentials", None)
+        if scoped is not None and user_id in scoped:
+            return scoped[user_id]
         try:
             credentials = document_store.get_shopify_credentials(user_id)
             if not credentials:
                 raise Exception(f"No Shopify credentials found for user {user_id}")
+            if scoped is not None:
+                scoped[user_id] = credentials
             return credentials
         except ShopifyTokenError:
             # e.g. the store has to reopen the app: keep the typed error for callers
@@ -167,6 +204,8 @@ class ShopifyUtils:
     def _refresh_token_after_401(self, shop_domain: str) -> str:
         """After Shopify answered 401, ask for the store's current token once (no cache)."""
         logger.warning("Shopify answered 401 for %s; fetching the current token and retrying once", shop_domain)
+        # The scoped credentials hold the rejected token: read them again on the next call.
+        self._forget_scoped_credentials()
         return get_valid_shopify_token(shop_domain, force_refresh=True)
 
     def _make_request(
@@ -2170,6 +2209,163 @@ class ShopifyUtils:
         except Exception as e:
             logger.error(f"GraphQL themeFilesUpsert failed for {asset_key}: {e}")
             return {"success": False, "error": str(e), "method": "graphql"}
+
+    def get_theme_file_checksums(
+        self, theme_id: str, filenames: List[str], user_id: str
+    ) -> Optional[Dict[str, str]]:
+        """
+        Return {filename: md5} for the files that exist on the theme (missing files are left out).
+
+        Returns None when the checksums could not be read, so the caller uploads everything
+        instead of trusting a partial answer.
+        """
+        if not filenames:
+            return {}
+        theme_gid = self._to_gid("OnlineStoreTheme", str(theme_id).split("/")[-1])
+        query = """
+        query ThemeFileChecksums($themeId: ID!, $filenames: [String!]!, $first: Int!) {
+          theme(id: $themeId) {
+            files(filenames: $filenames, first: $first) {
+              nodes { filename checksumMd5 }
+              userErrors { code filename }
+            }
+          }
+        }
+        """
+        checksums: Dict[str, str] = {}
+        try:
+            for start in range(0, len(filenames), THEME_FILES_PER_REQUEST):
+                chunk = filenames[start : start + THEME_FILES_PER_REQUEST]
+                result = self._make_graphql_request(
+                    query,
+                    {"themeId": theme_gid, "filenames": chunk, "first": len(chunk)},
+                    user_id,
+                )
+                theme = ((result or {}).get("data") or {}).get("theme")
+                if not theme:
+                    logger.warning("Theme %s not found while reading file checksums", theme_id)
+                    return None
+                for node in (theme.get("files") or {}).get("nodes") or []:
+                    if node.get("filename") and node.get("checksumMd5"):
+                        checksums[node["filename"]] = node["checksumMd5"]
+            return checksums
+        except Exception as e:
+            logger.warning("Could not read theme file checksums for theme %s: %s", theme_id, e)
+            return None
+
+    def upsert_theme_files_batch(
+        self,
+        theme_id: str,
+        files: Dict[str, str],
+        user_id: str,
+        job_timeout_seconds: float = THEME_UPSERT_JOB_TIMEOUT_SECONDS,
+    ) -> Dict[str, Any]:
+        """
+        Write several text theme files with GraphQL themeFilesUpsert (50 files per call).
+
+        Shopify may finish the write in a background job, so each call waits until that job is
+        done: a template written right after must find its sections already on the theme.
+
+        Returns {"written": [filenames], "failed": {filename: error}, "theme_write_blocked": bool}.
+        Files in "failed" were not confirmed; the caller should retry them one by one.
+        """
+        theme_gid = self._to_gid("OnlineStoreTheme", str(theme_id).split("/")[-1])
+        mutation = """
+        mutation themeFilesUpsert($themeId: ID!, $files: [OnlineStoreThemeFilesUpsertFileInput!]!) {
+          themeFilesUpsert(themeId: $themeId, files: $files) {
+            upsertedThemeFiles { filename }
+            userErrors { field message code filename }
+            job { id done }
+          }
+        }
+        """
+        written: List[str] = []
+        failed: Dict[str, str] = {}
+        names = list(files.keys())
+        for start in range(0, len(names), THEME_FILES_PER_REQUEST):
+            chunk = names[start : start + THEME_FILES_PER_REQUEST]
+            try:
+                result = self._make_graphql_request(
+                    mutation,
+                    {
+                        "themeId": theme_gid,
+                        "files": [
+                            {"filename": name, "body": {"type": "TEXT", "value": files[name]}}
+                            for name in chunk
+                        ],
+                    },
+                    user_id,
+                )
+            except Exception as e:
+                message = str(e)
+                if "exemption" in message.lower():
+                    self._theme_write_blocked_until[user_id] = time.time() + THEME_WRITE_BLOCK_SECONDS
+                    return {
+                        "written": written,
+                        "failed": {name: THEME_WRITE_BLOCKED_MESSAGE for name in names if name not in written},
+                        "theme_write_blocked": True,
+                    }
+                for name in chunk:
+                    failed[name] = message
+                continue
+
+            payload = ((result or {}).get("data") or {}).get("themeFilesUpsert") or {}
+            chunk_failed: Dict[str, str] = {}
+            for err in payload.get("userErrors") or []:
+                if not isinstance(err, dict):
+                    continue
+                message = err.get("message") or err.get("code") or "themeFilesUpsert error"
+                if err.get("filename") in chunk:
+                    chunk_failed[err["filename"]] = message
+                else:
+                    # An error not tied to one file: none of this chunk can be trusted.
+                    chunk_failed = {name: message for name in chunk}
+                    break
+
+            job = payload.get("job") or {}
+            if job.get("id") and not job.get("done"):
+                if not self._wait_for_job(job["id"], user_id, job_timeout_seconds):
+                    for name in chunk:
+                        chunk_failed.setdefault(
+                            name, f"themeFilesUpsert job not done after {job_timeout_seconds:.0f}s"
+                        )
+
+            upserted = {
+                f.get("filename")
+                for f in payload.get("upsertedThemeFiles") or []
+                if isinstance(f, dict)
+            }
+            for name in chunk:
+                if name in chunk_failed:
+                    failed[name] = chunk_failed[name]
+                elif name in upserted:
+                    written.append(name)
+                else:
+                    failed[name] = "Shopify did not confirm this file"
+
+        logger.info(
+            "themeFilesUpsert batch on theme %s: %s written, %s failed",
+            theme_id,
+            len(written),
+            len(failed),
+        )
+        return {"written": written, "failed": failed, "theme_write_blocked": False}
+
+    def _wait_for_job(self, job_id: str, user_id: str, timeout_seconds: float) -> bool:
+        """Poll a Shopify background job until done. False when it is still running at the deadline."""
+        deadline = time.time() + timeout_seconds
+        delay = 0.3
+        query = "query ThemeFilesJob($id: ID!) { job(id: $id) { id done } }"
+        while time.time() < deadline:
+            time.sleep(delay)
+            try:
+                result = self._make_graphql_request(query, {"id": job_id}, user_id)
+                if (((result or {}).get("data") or {}).get("job") or {}).get("done"):
+                    return True
+            except Exception as e:
+                logger.warning("Could not read job %s: %s", job_id, e)
+            delay = min(delay * 1.5, 2.0)
+        return False
 
     def probe_theme_asset_write(self, theme_id: str, user_id: str) -> Dict[str, Any]:
         """

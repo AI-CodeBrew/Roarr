@@ -30,7 +30,12 @@ from ....constants.credits import shop_skips_credit_gates
 from ...credits import wallet_service
 from ...database import document_store
 from ...generate.generate_images import upload_images_to_cdn
-from ..shopify_utils import ThemeWriteBlockedError, shopify_utils
+from ..shopify_utils import (
+    THEME_WRITE_BLOCKED_MESSAGE,
+    THEME_WRITE_VIA_CLI,
+    ThemeWriteBlockedError,
+    shopify_utils,
+)
 from ..font_mapping import SHOPIFY_FONTS
 from ..collections_agent_service import run_collections_agent
 from .image_upload_handler import ImageUploadHandler
@@ -383,6 +388,126 @@ def _strip_template_comment(text: str) -> str:
         if end != -1:
             stripped = stripped[end + 2 :]
     return stripped
+
+
+_SHOPIFY_FILES_DIR = Path(__file__).resolve().parents[4] / "data" / "assets" / "shopify_files"
+_UI_STRING_SNIPPET_KEY = "snippets/roarr-ui-string.liquid"
+
+
+def _layout_section_keys(layout_path: Path):
+    """Theme keys (sections/<type>.liquid) of the sections a product layout uses, or None if unreadable."""
+    try:
+        layout = json.loads(_strip_template_comment(layout_path.read_text(encoding="utf-8")))
+    except Exception as e:
+        logger.warning("Could not read product layout %s: %s", layout_path, e)
+        return None
+    keys = set()
+    for section in (layout.get("sections") or {}).values():
+        section_type = section.get("type") if isinstance(section, dict) else None
+        if section_type:
+            keys.add(f"sections/{section_type}.liquid")
+    return keys
+
+
+def _sync_product_page_theme_files(*, theme_id, user_id, layout_path) -> dict:
+    """
+    Put the Roarr section files a product page needs on the theme, writing only what changed.
+
+    - The chosen layout's sections (and the shared UI string snippet) are written when they
+      are missing from the theme or differ from the bundled copy.
+    - Other Roarr sections already on the theme are rewritten only when stale, so pages
+      published earlier on another layout still receive fixes. Sections the theme never had
+      are not added.
+    - Changed files go out in batched themeFilesUpsert calls; any file the batch could not
+      confirm is retried one by one with the Asset API.
+
+    Raises ThemeWriteBlockedError when Shopify refuses theme writes for this app.
+    """
+    started = time.time()
+    local_files = {
+        f"sections/{path.name}": path
+        for path in (_SHOPIFY_FILES_DIR / "liquid_files").glob("*.liquid")
+    }
+    ui_snippet = _SHOPIFY_FILES_DIR / "snippet_files" / "roarr-ui-string.liquid"
+    required = set()
+    if ui_snippet.exists():
+        local_files[_UI_STRING_SNIPPET_KEY] = ui_snippet
+        required.add(_UI_STRING_SNIPPET_KEY)
+
+    layout_keys = _layout_section_keys(layout_path) if layout_path else None
+    if layout_keys is None:
+        # Unknown layout: fall back to requiring every bundled section, as before.
+        required.update(key for key in local_files if key.startswith("sections/"))
+    else:
+        for key in layout_keys:
+            if key in local_files:
+                required.add(key)
+            else:
+                logger.warning("Layout %s uses %s, which is not bundled", layout_path.name, key)
+
+    contents = {key: path.read_text(encoding="utf-8") for key, path in local_files.items()}
+    remote = shopify_utils.get_theme_file_checksums(theme_id, sorted(contents), user_id)
+
+    to_write = {}
+    for key, text in contents.items():
+        if remote is None:
+            # Checksums unavailable: write what this page needs, leave the rest alone.
+            if key in required:
+                to_write[key] = text
+            continue
+        remote_md5 = remote.get(key)
+        if remote_md5 == hashlib.md5(text.encode("utf-8")).hexdigest():
+            continue
+        if key in required or remote_md5 is not None:
+            to_write[key] = text
+
+    written, failed = [], {}
+    if to_write and not THEME_WRITE_VIA_CLI:
+        batch = shopify_utils.upsert_theme_files_batch(theme_id, to_write, user_id)
+        if batch.get("theme_write_blocked"):
+            raise ThemeWriteBlockedError(THEME_WRITE_BLOCKED_MESSAGE)
+        written.extend(batch.get("written") or [])
+        retry_keys = list((batch.get("failed") or {}).keys())
+        if retry_keys:
+            logger.warning(
+                "Batched theme write left %s file(s) unconfirmed; retrying one by one: %s",
+                len(retry_keys),
+                batch.get("failed"),
+            )
+    else:
+        # Local CLI mode writes through the developer's CLI session, one call per file.
+        retry_keys = list(to_write.keys())
+
+    for key in retry_keys:
+        result = shopify_utils.update_theme_asset_content(
+            theme_id=str(theme_id), asset_key=key, user_id=user_id, text_value=to_write[key]
+        )
+        if result.get("success"):
+            written.append(key)
+        elif result.get("theme_write_blocked"):
+            raise ThemeWriteBlockedError(result.get("error"))
+        else:
+            failed[key] = result.get("error") or "upload failed"
+
+    required_failed = {key: err for key, err in failed.items() if key in required}
+    logger.info(
+        "Product page theme files on theme %s: %s needed, %s checked, %s written, %s failed "
+        "(checksums %s) in %.1fs",
+        theme_id,
+        len(required),
+        len(contents),
+        len(written),
+        len(failed),
+        "unavailable" if remote is None else "read",
+        time.time() - started,
+    )
+    return {
+        "success": not required_failed,
+        "required": sorted(required),
+        "written": written,
+        "failed": failed,
+        "required_failed": required_failed,
+    }
 
 
 def _sync_missing_template_sections(*, generated_page, product_id, user_id) -> dict:
@@ -3567,6 +3692,12 @@ def publish_store():
 
 
 def _execute_publish_page(user_id, data):
+    """Publish a product page, reading the shop's credentials once for all its Shopify calls."""
+    with shopify_utils.credentials_scope():
+        return _execute_publish_page_impl(user_id, data)
+
+
+def _execute_publish_page_impl(user_id, data):
     """
     Push a generated product page to the live theme. Returns (payload, status_code).
     Runs on a background thread started by publish_page.
@@ -4101,114 +4232,31 @@ def _execute_publish_page(user_id, data):
                     )
                     # Continue execution even if file metafields setting fails
 
-            # STEP 2: Upload shared section liquids. The product template itself
-            # is a per-product copy, uploaded when the product is bound below.
+            # STEP 2: Put this layout's section files on the theme. The product
+            # template itself is a per-product copy, uploaded when the product is
+            # bound below; Shopify rejects it if a section it uses is missing.
             template_category, _, _ = _get_template_paths(
                 detected_category, selected_template
             )
-            metadata_key = f"{template_category}_{selected_template}"
-
-            # Get user's store to check if this (category, template) already uploaded
-            uploaded_template = store.get("uploaded_template", {}) if store else {}
-            if not isinstance(uploaded_template, dict):
-                uploaded_template = {}
-
-            template_already_uploaded = metadata_key in uploaded_template
 
             if live_theme_numeric_id:
                 try:
-                    if template_already_uploaded:
-                        logger.info(
-                            f"Store marks '{template_category}' template {selected_template} as uploaded; "
-                            "verifying each asset on live theme (skip if present)."
-                        )
-                    else:
-                        logger.info(
-                            f"Syncing Roarr assets for '{template_category}' template {selected_template} "
-                            "to live theme (skip per file if already present)."
-                        )
-
-                    base_dir = Path(__file__).parent.parent.parent.parent.parent
-                    shopify_files_dir = base_dir / "data" / "assets" / "shopify_files"
-                    liquid_files_dir = shopify_files_dir / "liquid_files"
-
-                    upload_success = True
-                    uploaded_files = []
-
-                    # 1) Push all liquid files from liquid_files folder to theme sections
-                    if liquid_files_dir.exists():
-                        liquid_files = list(liquid_files_dir.glob("*.liquid"))
-                        for liquid_path in liquid_files:
-                            liquid_file = liquid_path.name
-                            asset_key = f"sections/{liquid_file}"
-                            force_update = _should_force_update_section(liquid_file)
-                            if not force_update:
-                                check_result = shopify_utils.get_theme_asset(
-                                    theme_id=live_theme_numeric_id,
-                                    asset_key=asset_key,
-                                    user_id=user_id,
-                                )
-                                if check_result.get("exists"):
-                                    logger.info(
-                                        f"✅ {liquid_file} already exists in theme. Skipping upload."
-                                    )
-                                    uploaded_files.append(liquid_file)
-                                    continue
-                            reason = " (force update)" if force_update else ""
-                            logger.info(
-                                f"Uploading {liquid_file} to {asset_key}{reason}"
-                            )
-                            upload_result = shopify_utils.update_theme_asset(
-                                theme_id=live_theme_numeric_id,
-                                file_path=str(liquid_path),
-                                asset_key=asset_key,
-                                user_id=user_id,
-                            )
-                            if upload_result.get("success"):
-                                logger.info(
-                                    f"✅ Successfully uploaded {liquid_file}"
-                                )
-                                uploaded_files.append(liquid_file)
-                            else:
-                                if upload_result.get("theme_write_blocked"):
-                                    # Shopify refuses theme writes for this app, so every other
-                                    # file would fail the same way: stop with a clear reason.
-                                    raise ThemeWriteBlockedError(upload_result.get("error"))
-                                logger.warning(
-                                    f"⚠️ Failed to upload {liquid_file}: {upload_result.get('error')}"
-                                )
-                                upload_success = False
-                    else:
-                        logger.warning(
-                            f"⚠️ liquid_files folder not found: {liquid_files_dir}"
-                        )
-
-                    # UI i18n snippet (Add to cart / review blanks follow store locale).
-                    ui_snippet = (
-                        shopify_files_dir / "snippet_files" / "roarr-ui-string.liquid"
+                    _, _, layout_path = _unique_product_template_names(
+                        detected_category, product_id, selected_template
                     )
-                    if ui_snippet.exists():
-                        ui_upload = shopify_utils.update_theme_asset(
-                            theme_id=live_theme_numeric_id,
-                            file_path=str(ui_snippet),
-                            asset_key="snippets/roarr-ui-string.liquid",
-                            user_id=user_id,
+                    sync_result = _sync_product_page_theme_files(
+                        theme_id=live_theme_numeric_id,
+                        user_id=user_id,
+                        layout_path=layout_path,
+                    )
+                    if sync_result.get("required_failed"):
+                        logger.warning(
+                            "⚠️ Sections this page needs failed to upload: %s",
+                            sync_result["required_failed"],
                         )
-                        if ui_upload.get("success"):
-                            uploaded_files.append("roarr-ui-string.liquid")
-                        else:
-                            logger.warning(
-                                "⚠️ Failed to upload roarr-ui-string: %s",
-                                ui_upload.get("error"),
-                            )
-
-                    # Product templates are uploaded per product below.
-                    # Do not write product.roarr-{category}-1.json / -2.json here:
-                    # those shared files are what made a later product open another
-                    # product's template.
 
                     # Store upload metadata per (category, template)
-                    if upload_success and uploaded_files and live_theme_numeric_id:
+                    if sync_result.get("success"):
                         try:
                             db_result = (
                                 document_store.update_template_upload_metadata(
