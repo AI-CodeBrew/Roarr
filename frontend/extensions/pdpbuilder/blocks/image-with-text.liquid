@@ -50,15 +50,25 @@
 <link rel="stylesheet" href="{{ 'typography.css' | asset_url }}" media="all">
 <link rel="stylesheet" href="{{ 'image-with-text.css' | asset_url }}" media="all">
 
-<div class="tae-two-panel tae-two-panel-{{ block.id | replace: '_', '-' | downcase }} {% if s.image_position == 'right' %}tae-two-panel--image-right{% endif %} app_blocks_class" style="--image-with-text-bg-color: {{ panel_color }}; --image-with-text-radius: {{ s.container_radius | default: 0 }}px; --image-with-text-padding: {{ s.container_padding | default: 0 }}px; display: none;">
+{%- liquid
+  assign show_img = true
+  if img == blank
+    unless request.design_mode
+      assign show_img = false
+    endunless
+  endif
+-%}
+<div class="tae-two-panel tae-two-panel-{{ block.id | replace: '_', '-' | downcase }} {% if s.image_position == 'right' %}tae-two-panel--image-right{% endif %}{% unless show_img %} tae-two-panel--no-image{% endunless %} app_blocks_class" style="--image-with-text-bg-color: {{ panel_color }}; --image-with-text-radius: {{ s.container_radius | default: 0 }}px; --image-with-text-padding: {{ s.container_padding | default: 0 }}px; display: none;">
   <div class="tae-two-panel-container">
+    {%- if show_img -%}
     <div class="tae-two-panel-left">
       {% if img != blank %}
-        <img src="{{ img | image_url: width: 1200 }}" srcset="{{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 1200 }} 1200w, {{ img | image_url: width: 1800 }} 1800w" sizes="(max-width: 768px) 100vw, 50vw" alt="{{ img.alt | default: heading }}" loading="lazy" width="1200" height="1200">
+        <img src="{{ img | image_url: width: 1200 }}" srcset="{{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 1200 }} 1200w, {{ img | image_url: width: 1800 }} 1800w" sizes="(max-width: 768px) 100vw, 50vw" alt="{{ img.alt | default: heading | escape }}" loading="lazy" width="1200" height="1200">
       {% else %}
-        <img src="{{ 'image-svg.svg' | asset_url }}" width="48" height="48" alt="" loading="lazy">
+        {{ 'image' | placeholder_svg_tag: 'tae-two-panel-placeholder' }}
       {% endif %}
     </div>
+    {%- endif -%}
 
     <div class="tae-two-panel-right">
       <div class="tae-two-panel-content">

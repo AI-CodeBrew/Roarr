@@ -145,3 +145,21 @@
   }
 }
 
+
+/* Theme editor placeholder for a missing image */
+.tae-image-gallery-slide .tae-image-gallery-placeholder {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  background: #f3f3f3;
+  fill: rgba(17, 17, 17, 0.3);
+}
+
+@media (min-width: 768px) {
+  .tae-image-gallery-slide--placeholder {
+    flex: 0 0 30%;
+    width: 30%;
+  }
+}

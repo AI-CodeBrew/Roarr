@@ -45,7 +45,7 @@
         {% if sub != blank %}<div class="cft__subheading rte"><p>{{ sub }}</p></div>{% endif %}
         
         {% if bs.show_shop_button and bs.shop_button_label != blank %}
-          <a href="{{ bs.shop_button_url | default: '/collections/all' }}" class="cft__shop-btn">{{ bs.shop_button_label }}</a>
+          <a href="{{ bs.shop_button_url | default: routes.all_products_collection_url }}" class="cft__shop-btn">{{ bs.shop_button_label }}</a>
         {% endif %}
       </div>
 

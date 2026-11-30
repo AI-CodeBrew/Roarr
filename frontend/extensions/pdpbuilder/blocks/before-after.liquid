@@ -4,7 +4,7 @@
     assign m = product.metafields.roarr
     assign clr = m.color_schema.value | default: m.color_schema | default: '#A34E4E'
     assign use = s.use_metafields
-    
+
     assign hd = s.heading
     assign sub = s.subheading
     assign b_img = s.before_image
@@ -19,7 +19,7 @@
     assign ab1 = s.after_benefit_1
     assign ab2 = s.after_benefit_2
     assign ab3 = s.after_benefit_3
-  
+
     if use
       assign hd = m.before_after_heading.value | default: hd
       assign sub = m.before_after_subheading.value | default: sub
@@ -38,18 +38,67 @@
       assign ab2 = m.after_use_benefit_2.value | default: ab2
       assign ab3 = m.after_use_benefit_3.value | default: ab3
     endif
-  
+
     assign feats = f1 | append: '||' | append: f2 | append: '||' | append: f3 | append: '||' | append: f4 | split: '||'
     assign b_list = bi1 | append: '||' | append: bi2 | append: '||' | append: bi3 | split: '||'
     assign a_list = ab1 | append: '||' | append: ab2 | append: '||' | append: ab3 | split: '||'
-  
+
+    comment
+      Only show the comparison table when it has at least one item;
+      otherwise fall back to the features list so no empty columns render.
+    endcomment
+    assign has_b = false
+    for i in b_list
+      if i != blank
+        assign has_b = true
+      endif
+    endfor
+    assign has_a = false
+    for i in a_list
+      if i != blank
+        assign has_a = true
+      endif
+    endfor
+    assign show_table = false
+    if s.show_comparison_table
+      if has_b or has_a
+        assign show_table = true
+      endif
+    endif
+
+    comment
+      Images: never pass a blank value to image_url.
+      Theme editor -> placeholder SVG for each missing image.
+      Storefront -> placeholder for one missing image; hide the image column if both are missing.
+    endcomment
+    assign show_img_col = true
+    if b_img == blank and a_img == blank
+      unless request.design_mode
+        assign show_img_col = false
+      endunless
+    endif
+
+    comment
+      Button: a custom link if set, otherwise the product page (JS scrolls to its add-to-cart form).
+    endcomment
+    assign btn_url = s.button_link
+    assign btn_to_form = false
+    if btn_url == blank
+      if product
+        assign btn_url = product.url
+        assign btn_to_form = true
+      else
+        assign btn_url = routes.all_products_collection_url
+      endif
+    endif
+
     assign bul = '✔'
     if s.bullet_style == 'arrow'
       assign bul = '↳'
     elsif s.bullet_style == 'dot'
       assign bul = '⦿'
     endif
-  
+
     assign ic_s = ''
     if s.bullet_shape != 'none'
       assign rad = '4px'
@@ -60,57 +109,70 @@
       assign ic_s = 'display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:' | append: bg_c | append: ';border-radius:' | append: rad
     endif
   -%}
-  
+
   <link rel="stylesheet" href="{{ 'typography.css' | asset_url }}" media="all">
   <link rel="stylesheet" href="{{ 'before-after.css' | asset_url }}" media="all">
   <script src="{{ 'before-after.js' | asset_url }}" defer></script>
-  
+
   {%- capture col_txt -%}
   <div class="ba__left ba-align">
     {%- if hd != blank -%}<h3 class="ba__heading">{{ hd }}</h3>{%- endif -%}
     {%- if sub != blank -%}<p class="ba__subheading" style="margin-bottom:20px;opacity:.8;">{{ sub }}</p>{%- endif -%}
-    {%- if s.show_comparison_table -%}
+    {%- if show_table -%}
       <div class="ba__comparison-table">
-        <div class="ba__comparison-grid">
+        <div class="ba__comparison-grid{% unless has_b and has_a %} ba__comparison-grid--single{% endunless %}">
+          {%- if has_b -%}
           <div class="ba__comparison-col ba__comparison-col--left">
             <h5 class="ba__comparison-col-title">Before</h5>
             <div class="ba__comparison-items">
               {%- for i in b_list -%}{%- if i != blank -%}
-                <div class="ba__comparison-item"><span class="ba__comparison-icon ba__comparison-icon--no">✕</span><span class="ba__comparison-text">{{ i }}</span></div>
+                <div class="ba__comparison-item"><span class="ba__comparison-icon ba__comparison-icon--no" aria-hidden="true">✕</span><span class="ba__comparison-text">{{ i }}</span></div>
               {%- endif -%}{%- endfor -%}
             </div>
           </div>
+          {%- endif -%}
+          {%- if has_a -%}
           <div class="ba__comparison-col ba__comparison-col--right">
             <h5 class="ba__comparison-col-title">After</h5>
             <div class="ba__comparison-items">
               {%- for i in a_list -%}{%- if i != blank -%}
-                <div class="ba__comparison-item"><span class="ba__comparison-icon ba__comparison-icon--yes">✓</span><span class="ba__comparison-text">{{ i }}</span></div>
+                <div class="ba__comparison-item"><span class="ba__comparison-icon ba__comparison-icon--yes" aria-hidden="true">✓</span><span class="ba__comparison-text">{{ i }}</span></div>
               {%- endif -%}{%- endfor -%}
             </div>
           </div>
+          {%- endif -%}
         </div>
       </div>
     {%- else -%}
       <div class="ba__features">
         {%- for i in feats -%}{%- if i != blank -%}
           <div class="ba__feature-item" style="display:flex;align-items:center;gap:12px; margin-bottom:10px ">
-            <span class="ba__icon" style="color:{{ clr }};flex-shrink:0;{{ ic_s }}">{{ bul }}</span><span class="ba__text">{{ i }}</span>
+            <span class="ba__icon" style="color:{{ clr }};flex-shrink:0;{{ ic_s }}" aria-hidden="true">{{ bul }}</span><span class="ba__text">{{ i }}</span>
           </div>
         {%- endif -%}{%- endfor -%}
       </div>
     {%- endif -%}
     {%- if s.button_label != blank -%}
-      <a class="ba__btn" href="/checkout" style="background-color:{{ clr }};border-radius:{{ s.button_radius }}px;margin-top:20px;">{{ s.button_label }}</a>
+      <a class="ba__btn" href="{{ btn_url }}"{% if btn_to_form %} data-ba-to-form{% endif %} style="background-color:{{ clr }};border-radius:{{ s.button_radius }}px;margin-top:20px;">{{ s.button_label }}</a>
     {%- endif -%}
   </div>
   {%- endcapture -%}
-  
+
   {%- capture col_img -%}
+  {%- if show_img_col -%}
   <div class="ba__right">
     <div class="ba__compare ba__ratio--1x1" role="region" aria-label="Before and after comparison" data-ba-container>
-      <img class="ba__img ba__img--under" src="{{ a_img | image_url: width: 2000 }}" alt="After" loading="lazy" width="2000" height="2000">
+      {%- if a_img != blank -%}
+        <img class="ba__img ba__img--under" src="{{ a_img | image_url: width: 2000 }}" srcset="{{ a_img | image_url: width: 800 }} 800w, {{ a_img | image_url: width: 1400 }} 1400w, {{ a_img | image_url: width: 2000 }} 2000w" sizes="(max-width: 991px) 100vw, 50vw" alt="{{ a_img.alt | default: 'After' | escape }}" loading="lazy" width="2000" height="2000">
+      {%- else -%}
+        {{ 'image' | placeholder_svg_tag: 'ba__img ba__img--under ba__placeholder ba__placeholder--after' }}
+      {%- endif -%}
       <div class="ba__over" style="--split:50%;" data-ba-over>
-        <img class="ba__img" src="{{ b_img | image_url: width: 2000 }}" alt="Before" loading="lazy" width="2000" height="2000">
+        {%- if b_img != blank -%}
+          <img class="ba__img" src="{{ b_img | image_url: width: 2000 }}" srcset="{{ b_img | image_url: width: 800 }} 800w, {{ b_img | image_url: width: 1400 }} 1400w, {{ b_img | image_url: width: 2000 }} 2000w" sizes="(max-width: 991px) 100vw, 50vw" alt="{{ b_img.alt | default: 'Before' | escape }}" loading="lazy" width="2000" height="2000">
+        {%- else -%}
+          {{ 'image' | placeholder_svg_tag: 'ba__img ba__placeholder ba__placeholder--before' }}
+        {%- endif -%}
       </div>
       <div class="ba__divider" data-ba-divider></div>
       <button class="ba__handle" type="button" aria-label="Drag to compare" data-ba-handle><span class="ba__handle-dot"><i></i></span></button>
@@ -118,15 +180,17 @@
       <span class="ba__tag ba__tag--right" style="border-radius:{{ s.button_radius }}px;">After</span>
     </div>
   </div>
+  {%- endif -%}
   {%- endcapture -%}
-  
-  <div class="tae-before-after app_blocks_class" aria-label="{{ hd | escape }}" style="display:none;--before-after-primary-color:{{ clr }};">
+
+  {%- comment -%} Rendered visible on the server: no JS is needed to show the block. {%- endcomment -%}
+  <div class="tae-before-after" role="region" aria-label="{{ hd | default: 'Before and after' | escape }}" style="--before-after-primary-color:{{ clr }};">
     <div class="ba__inner">
-      <div class="ba__grid">{%- if s.img_pos == 'left' -%}{{ col_img }}{{ col_txt }}{%- else -%}{{ col_txt }}{{ col_img }}{%- endif -%}</div>
+      <div class="ba__grid{% unless show_img_col %} ba__grid--single{% endunless %}">{%- if s.img_pos == 'left' -%}{{ col_img }}{{ col_txt }}{%- else -%}{{ col_txt }}{{ col_img }}{%- endif -%}</div>
     </div>
   </div>
   {%- endif -%}
-  
+
   {% schema %}
-  {"name":"Before/After","target":"section","settings":[{"type":"checkbox","id":"use_metafields","label":"Use Roarr metafields","default":true},{"type":"select","id":"img_pos","label":"Image Position","default":"right","options":[{"value":"left","label":"Left"},{"value":"right","label":"Right"}]},{"type":"text","id":"heading","label":"Heading","default":"Results"},{"type":"text","id":"subheading","label":"Subheading","default":"See the difference yourself"},{"type":"header","content":"Bullet Styling"},{"type":"select","id":"bullet_style","label":"Icon Symbol","default":"check","options":[{"value":"check","label":"✓"},{"value":"arrow","label":"↳"},{"value":"dot","label":"⦿"}]},{"type":"select","id":"bullet_shape","label":"Icon Shape","default":"circle","options":[{"value":"none","label":"None"},{"value":"circle","label":"Circle"},{"value":"square","label":"Square"}]},{"type":"checkbox","id":"show_comparison_table","label":"Show comparison table","default":true,"info":"Replace features list with Before/After comparison table"},{"type":"header","content":"Features"},{"type":"text","id":"feat_1","label":"Feature 1","default":"Visible improvement"},{"type":"text","id":"feat_2","label":"Feature 2","default":"Fast results"},{"type":"text","id":"feat_3","label":"Feature 3","default":"Easy to use"},{"type":"text","id":"feat_4","label":"Feature 4","default":"High quality"},{"type":"header","content":"Comparison Table (Before)"},{"type":"text","id":"before_issue_1","label":"Before issue 1"},{"type":"text","id":"before_issue_2","label":"Before issue 2"},{"type":"text","id":"before_issue_3","label":"Before issue 3"},{"type":"header","content":"Comparison Table (After)"},{"type":"text","id":"after_benefit_1","label":"After benefit 1"},{"type":"text","id":"after_benefit_2","label":"After benefit 2"},{"type":"text","id":"after_benefit_3","label":"After benefit 3"},{"type":"header","content":"Button & Images"},{"type":"text","id":"button_label","label":"Button label","default":"Try it Yourself"},{"type":"range","id":"button_radius","label":"Button border radius","min":0,"max":50,"step":1,"unit":"px","default":8},{"type":"image_picker","id":"before_image","label":"Before image"},{"type":"image_picker","id":"after_image","label":"After image"}]}
+  {"name":"Before/After","target":"section","settings":[{"type":"checkbox","id":"use_metafields","label":"Use Roarr metafields","default":true},{"type":"select","id":"img_pos","label":"Image Position","default":"right","options":[{"value":"left","label":"Left"},{"value":"right","label":"Right"}]},{"type":"text","id":"heading","label":"Heading","default":"Results"},{"type":"text","id":"subheading","label":"Subheading","default":"See the difference yourself"},{"type":"header","content":"Bullet Styling"},{"type":"select","id":"bullet_style","label":"Icon Symbol","default":"check","options":[{"value":"check","label":"✓"},{"value":"arrow","label":"↳"},{"value":"dot","label":"⦿"}]},{"type":"select","id":"bullet_shape","label":"Icon Shape","default":"circle","options":[{"value":"none","label":"None"},{"value":"circle","label":"Circle"},{"value":"square","label":"Square"}]},{"type":"checkbox","id":"show_comparison_table","label":"Show comparison table","default":true,"info":"Replace features list with Before/After comparison table. If the table has no items, the features list is shown instead."},{"type":"header","content":"Features"},{"type":"text","id":"feat_1","label":"Feature 1","default":"Visible improvement"},{"type":"text","id":"feat_2","label":"Feature 2","default":"Fast results"},{"type":"text","id":"feat_3","label":"Feature 3","default":"Easy to use"},{"type":"text","id":"feat_4","label":"Feature 4","default":"High quality"},{"type":"header","content":"Comparison Table (Before)"},{"type":"text","id":"before_issue_1","label":"Before issue 1","default":"Dull, tired look"},{"type":"text","id":"before_issue_2","label":"Before issue 2","default":"Slow, uneven results"},{"type":"text","id":"before_issue_3","label":"Before issue 3","default":"Hard to use daily"},{"type":"header","content":"Comparison Table (After)"},{"type":"text","id":"after_benefit_1","label":"After benefit 1","default":"Visible, lasting results"},{"type":"text","id":"after_benefit_2","label":"After benefit 2","default":"Fast, consistent improvement"},{"type":"text","id":"after_benefit_3","label":"After benefit 3","default":"Easy everyday routine"},{"type":"header","content":"Button & Images"},{"type":"text","id":"button_label","label":"Button label","default":"Try it Yourself"},{"type":"url","id":"button_link","label":"Button link","info":"Leave empty to take shoppers to the product's add-to-cart form."},{"type":"range","id":"button_radius","label":"Button border radius","min":0,"max":50,"step":1,"unit":"px","default":8},{"type":"image_picker","id":"before_image","label":"Before image"},{"type":"image_picker","id":"after_image","label":"After image"}]}
   {% endschema %}

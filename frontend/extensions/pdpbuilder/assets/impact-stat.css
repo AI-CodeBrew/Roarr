@@ -189,3 +189,18 @@
   color: inherit;
 }
 
+
+/* Theme editor placeholder for a missing image */
+.impact__media .impact__placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: #f3f3f3;
+  fill: rgba(17, 17, 17, 0.3);
+}
+
+/* Storefront with no image: rows take the full width */
+.impact__grid.impact__grid--no-media {
+  grid-template-columns: minmax(0, 1fr);
+}

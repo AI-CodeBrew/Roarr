@@ -10,8 +10,27 @@
     assign h_con = m.four_blocks_heading.value | default: s.heading
     assign s_con = m.four_blocks_subheading.value | default: s.subheading
   endif
+
+  # Skip the whole block when every item is empty (no empty sections)
+  assign fb_count = 0
+  for i in (1..4)
+    assign ik = 'block_' | append: i | append: '_image'
+    assign hk = 'block_' | append: i | append: '_heading'
+    assign sk = 'block_' | append: i | append: '_subheading'
+    assign mk = 'product_highlight_' | append: i
+    assign nk = 'four_blocks_block_' | append: i | append: '_name'
+    assign dk = 'four_blocks_block_' | append: i | append: '_desc'
+    assign c_img = s[ik] | default: m[mk].value
+    assign c_txt = s[hk] | append: s[sk]
+    if s.use_metafields
+      assign c_txt = c_txt | append: m[nk].value | append: m[dk].value
+    endif
+    if c_img != blank or c_txt != blank
+      assign fb_count = fb_count | plus: 1
+    endif
+  endfor
 -%}
-{%- if shop.metafields.app.block_control.value -%}
+{%- if shop.metafields.app.block_control.value and fb_count > 0 -%}
 <link rel="stylesheet" href="{{ 'typography.css' | asset_url }}" media="all">
 <link rel="stylesheet" href="{{ 'four-blocks.css' | asset_url }}" media="all">
 <script src="{{ 'four-blocks.js' | asset_url }}" defer></script>
@@ -41,11 +60,15 @@
       -%}
       {%- if image != blank or name != blank or desc != blank -%}
         <div class="tae-four-blocks-item tae-four-blocks-item--{{ layout | replace: '_', '-' }} tae-four-blocks-text-{{ align }}">
-          <div class="tae-four-blocks-image-wrapper">
-            {%- if image != blank -%}
-              <img src="{{ image | image_url: width: 200 }}" srcset="{{ image | image_url: width: 100 }} 100w, {{ image | image_url: width: 200 }} 200w, {{ image | image_url: width: 300 }} 300w" sizes="200px" alt="{{ image.alt | default: name }}" loading="lazy" width="200" height="200" class="tae-four-blocks-image">
-            {%- else -%}<img src="{{ 'image-svg.svg' | asset_url }}" width="48" height="48" alt="" loading="lazy">{%- endif -%}
-          </div>
+          {%- if image != blank -%}
+            <div class="tae-four-blocks-image-wrapper">
+              <img src="{{ image | image_url: width: 200 }}" srcset="{{ image | image_url: width: 100 }} 100w, {{ image | image_url: width: 200 }} 200w, {{ image | image_url: width: 300 }} 300w" sizes="200px" alt="{{ image.alt | default: name | escape }}" loading="lazy" width="200" height="200" class="tae-four-blocks-image">
+            </div>
+          {%- elsif request.design_mode -%}
+            <div class="tae-four-blocks-image-wrapper">
+              {{ 'image' | placeholder_svg_tag: 'tae-four-blocks-image tae-four-blocks-placeholder' }}
+            </div>
+          {%- endif -%}
           {%- if name != blank or desc != blank -%}
             {%- if layout == 'layout_2' -%}<div class="tae-four-blocks-text-card">{%- endif -%}
               {%- if name != blank -%}<h5 class="tae-four-blocks-item-heading">{{ name }}</h5>{%- endif -%}

@@ -46,8 +46,8 @@
       </div>
     {% endif %}
     <div class="impact__inner">
-    <div class="impact__grid">
-      <!-- Left -->
+    <div class="impact__grid{% if image_content == blank and request.design_mode == false %} impact__grid--no-media{% endif %}">
+      {%- if image_content != blank or request.design_mode -%}
       <div class="impact__left">
         <div class="impact__media">
           {% if image_content != blank %}
@@ -57,16 +57,17 @@
                       {{ image_content | image_url: width: 800 }} 800w,
                       {{ image_content | image_url: width: 1200 }} 1200w"
               sizes="(max-width: 991px) 100vw, 42vw"
-              alt="{{ image_content.alt | default: 'Impact image' }}"
+              alt="{{ image_content.alt | default: 'Impact image' | escape }}"
               loading="lazy"
               width="800"
               height="600"
             >
           {% else %}
-            <img src="{{ 'image-svg.svg' | asset_url }}" width="48" height="48" alt="" loading="lazy">
+            {{ 'image' | placeholder_svg_tag: 'impact__placeholder' }}
           {% endif %}
         </div>
       </div>
+      {%- endif -%}
 
       <!-- Right: up to 3 rows -->
 <div class="impact__right" role="list">

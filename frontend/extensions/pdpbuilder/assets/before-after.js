@@ -5,6 +5,10 @@
     const containers = document.querySelectorAll('[data-ba-container]');
     
     containers.forEach(container => {
+      // Skip containers already wired up (re-runs after theme editor events)
+      if (container.dataset.baReady === '1') return;
+      container.dataset.baReady = '1';
+
       const over = container.querySelector('[data-ba-over]');
       const divider = container.querySelector('[data-ba-divider]');
       const handle = container.querySelector('[data-ba-handle]');
@@ -131,6 +135,28 @@
     });
   }
   
+  // "Try it yourself" button: when it points at the current product page,
+  // scroll to the theme's add-to-cart form instead of reloading the page.
+  function onButtonClick(e) {
+    const btn = e.target.closest && e.target.closest('.tae-before-after [data-ba-to-form]');
+    if (!btn) return;
+    let target;
+    try {
+      target = new URL(btn.href, window.location.href);
+    } catch (err) {
+      return;
+    }
+    if (target.pathname.replace(/\/$/, '') !== window.location.pathname.replace(/\/$/, '')) return;
+    const form = document.querySelector('form[action*="/cart/add"]');
+    if (!form) return;
+    e.preventDefault();
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const submit = form.querySelector('[type="submit"], button[name="add"]');
+    if (submit && typeof submit.focus === 'function') {
+      submit.focus({ preventScroll: true });
+    }
+  }
+
   // Expose for dynamic content (e.g. React preview)
   window.initBeforeAfter = initBeforeAfter;
 
@@ -140,10 +166,11 @@
   } else {
     initBeforeAfter();
   }
-  
-  // Also reinitialize when new content is loaded (for dynamic content)
-  if (typeof window.Shopify !== 'undefined' && window.Shopify.designMode) {
-    document.addEventListener('shopify:section:load', initBeforeAfter);
-  }
-})();
 
+  document.addEventListener('click', onButtonClick);
+
+  // Theme editor: re-initialize when sections/blocks are added, reloaded or selected
+  ['shopify:section:load', 'shopify:block:select', 'shopify:section:select'].forEach(evt => {
+    document.addEventListener(evt, initBeforeAfter);
+  });
+})();

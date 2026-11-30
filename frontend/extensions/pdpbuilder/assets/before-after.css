@@ -331,3 +331,31 @@
   transform: translateY(-1px);
 }
 
+
+/* No images on the storefront: text column takes the full width */
+.tae-before-after .ba__grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tae-before-after .ba__grid--single .ba__left {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+/* Placeholder SVGs for missing images (theme editor, or one missing image) */
+.tae-before-after .ba__placeholder {
+  fill: rgba(17, 17, 17, 0.35);
+}
+
+.tae-before-after .ba__placeholder--before {
+  background: #e4e4e4;
+}
+
+.tae-before-after .ba__placeholder--after {
+  background: #f3f3f3;
+}
+
+/* Comparison table with only one side filled in */
+.tae-before-after .ba__comparison-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}

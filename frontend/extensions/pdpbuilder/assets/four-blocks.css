@@ -302,3 +302,10 @@
   box-shadow: none;
 }
 
+
+/* Theme editor placeholder for a missing image */
+.tae-four-blocks-image-wrapper .tae-four-blocks-placeholder {
+  width: 100%;
+  height: 100%;
+  fill: rgba(17, 17, 17, 0.3);
+}

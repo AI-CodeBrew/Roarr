@@ -1,7 +1,15 @@
 {%- liquid
   assign s = block.settings
   assign color = product.metafields.roarr.color_schema.value | default: product.metafields.roarr.color_schema | default: '#a34e4e'
+  # Count available products; with none, render nothing on the storefront
+  assign fbt_count = 0
+  for p in s.product_list
+    if p.selected_or_first_available_variant.available
+      assign fbt_count = fbt_count | plus: 1
+    endif
+  endfor
 -%}
+{%- if fbt_count > 0 or request.design_mode -%}
 <link rel="stylesheet" href="{{ 'typography.css' | asset_url }}" media="all">
 <link rel="stylesheet" href="{{ 'frequently-bought.css' | asset_url }}" media="all">
 <script src="{{ 'frequently-bought.js' | asset_url }}" defer></script>
@@ -13,9 +21,15 @@
       {%- assign v = p.selected_or_first_available_variant -%}
       {%- if v.available -%}
         <div class="fbt-card" data-variant-id="{{ v.id }}">
-          <a href="{{ p.url }}" class="fbt-image-wrap">
-            <img src="{{ p.featured_image | image_url: width: 200 }}" alt="{{ p.title | escape }}" width="200" height="200" loading="lazy">
-          </a>
+          {%- if p.featured_image != blank -%}
+            <a href="{{ p.url }}" class="fbt-image-wrap">
+              <img src="{{ p.featured_image | image_url: width: 200 }}" alt="{{ p.featured_image.alt | default: p.title | escape }}" width="200" height="200" loading="lazy">
+            </a>
+          {%- elsif request.design_mode -%}
+            <a href="{{ p.url }}" class="fbt-image-wrap" tabindex="-1" aria-hidden="true">
+              {{ 'product-1' | placeholder_svg_tag: 'fbt-placeholder' }}
+            </a>
+          {%- endif -%}
           <div class="fbt-details">
             <a href="{{ p.url }}" class="fbt-title" title="{{ p.title | escape }}">{{ p.title }}</a>
             <div class="fbt-price">{{ v.price | money }}</div>
@@ -33,11 +47,13 @@
           </div>
         </div>
       {%- endif -%}
-    {%- else -%}
-      <div style="font-size:13px;opacity:.6;">Select products in block settings.</div>
     {%- endfor -%}
+    {%- if fbt_count == 0 -%}
+      <div style="font-size:13px;opacity:.6;">Select products in block settings.</div>
+    {%- endif -%}
     </div>
   </div>
 </div>
+{%- endif -%}
 
 {% schema %} { "target": "section", "name": "FBT", "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Bought Together" }, { "type": "product_list", "id": "product_list", "label": "Select Products" }, { "type": "select", "id": "layout_mode", "label": "Layout", "default": "slider", "options": [ { "value": "slider", "label": "Horizontal Slider" }, { "value": "stack", "label": "Vertical Stack" } ]} ] } {% endschema %}
