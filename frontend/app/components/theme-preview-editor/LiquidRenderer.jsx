@@ -44,6 +44,9 @@ ${
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
   object-fit:cover!important;object-position:center!important;display:block!important;
 }
+img[src="/image-not-generated.jpg"],img.roarr-missing-image{
+  object-fit:cover;background:#ececec;
+}
 </style>
 <script data-roarr-preview-scroll-fix>
 (function () {
@@ -70,14 +73,33 @@ ${
     } catch (e) {}
     return orig.apply(this, arguments);
   };
+  var MISSING_IMAGE = "/image-not-generated.jpg";
+  function fillEmptyImages() {
+    var imgs = document.querySelectorAll("img");
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      var src = (img.getAttribute("src") || "").trim();
+      if (src && src !== "undefined" && src !== "null") continue;
+      img.setAttribute("src", MISSING_IMAGE);
+      if (!img.getAttribute("alt")) img.setAttribute("alt", "Image Not Generated");
+    }
+  }
   pinTop();
+  fillEmptyImages();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", pinTop);
+    document.addEventListener("DOMContentLoaded", function () {
+      pinTop();
+      fillEmptyImages();
+    });
   }
   window.addEventListener("load", function () {
     pinTop();
+    fillEmptyImages();
     setTimeout(pinTop, 50);
-    setTimeout(pinTop, 250);
+    setTimeout(function () {
+      pinTop();
+      fillEmptyImages();
+    }, 250);
   });
 })();
 </script>`;

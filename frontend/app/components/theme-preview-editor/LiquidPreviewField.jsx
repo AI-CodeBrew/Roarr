@@ -1,6 +1,7 @@
 import { Text, TextField } from "@shopify/polaris";
 import { Database, MoreHorizontal } from "lucide-react";
 import EditableImage from "../../routes/_app.generate_pdp/templates/HealthBeauty/inline/EditableImage";
+import { MISSING_GENERATED_IMAGE_URL } from "../../lib/missingGeneratedImage";
 
 /**
  * Text field with label and metafield indicator (for linking to product metafields).
@@ -75,6 +76,7 @@ export function LabeledImageField({
 }) {
     const displayValue = typeof value === "object" && value?.src ? value.src : (value ?? "");
     const hasImage = !!displayValue && /^https?:\/\//i.test(String(displayValue));
+    const previewSrc = hasImage ? displayValue : MISSING_GENERATED_IMAGE_URL;
 
     const handleRegenerateSave = (url) => {
         onChange?.(typeof value === "object" && value != null ? { ...value, src: url } : url);
@@ -114,8 +116,8 @@ export function LabeledImageField({
                     >
                         <div className="w-full aspect-square rounded-lg overflow-hidden bg-gray-100">
                             <img
-                                src={displayValue}
-                                alt={label}
+                                src={previewSrc}
+                                alt={hasImage ? label : "Image Not Generated"}
                                 className="w-full h-full object-cover"
                             />
                         </div>

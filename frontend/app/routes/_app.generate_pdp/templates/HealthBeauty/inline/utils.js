@@ -34,15 +34,11 @@ export const hexToRgba = (color, opacity = 1) => {
  * @param {Event} e - Error event
  */
 export const handleImageError = (e) => {
-  e.target.style.display = 'none';
-  const parent = e.target.parentElement;
-  if (parent && !parent.querySelector('.image-fallback-svg')) {
-    const fallback = document.createElement('div');
-    fallback.className = 'image-fallback-svg';
-    fallback.style.cssText = 'width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background-color: #f9fafb;';
-    fallback.innerHTML = '<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path stroke="#d3d3d3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m3 16 5-7 6 6.5m6.5 2.5L16 13l-4.286 6M14 10h.01M4 19h16a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z"/></svg>';
-    parent.appendChild(fallback);
-  }
+  const img = e.target;
+  if (!img || img.dataset.missingImage === '1') return;
+  img.dataset.missingImage = '1';
+  img.src = '/image-not-generated.jpg';
+  if (!img.alt) img.alt = 'Image Not Generated';
 };
 
 /**

@@ -4,6 +4,7 @@ import { CreditConfirmationModal } from '../../../../../components/CreditConfirm
 import { useCredits } from '../../../../../lib/CreditsContext';
 import { hasEnoughCredits, resolveFeatureCost, shopSkipsCreditGates } from '../../../../../lib/credits';
 import { usePages } from '../../../../../lib/PagesContext.jsx';
+import { MISSING_GENERATED_IMAGE_URL } from '../../../../../lib/missingGeneratedImage.js';
 
 function isHttpUrl(url) {
   if (!url) return false;
@@ -209,8 +210,15 @@ export default function EditableImage({
             className={imgClassName}
             style={imgStyle}
           />
-        ) : (
+        ) : fallback != null ? (
           fallback
+        ) : (
+          <img
+            src={MISSING_GENERATED_IMAGE_URL}
+            alt={alt || 'Image Not Generated'}
+            className={imgClassName}
+            style={imgStyle}
+          />
         )}
         {enabled && <span className="hb-editable-overlay" aria-hidden="true" />}
         {enabled && (

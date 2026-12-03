@@ -1,4 +1,8 @@
 import { Liquid } from "liquidjs";
+import {
+    MISSING_GENERATED_IMAGE_URL,
+    withMissingImagePlaceholders,
+} from "../lib/missingGeneratedImage.js";
 
 // The Liquid sources are compiled into the server build instead of being read from app/liquid at
 // request time: a serverless host (Vercel) only ships the bundled code, so reading the folder
@@ -132,13 +136,13 @@ engine.registerFilter("asset_url", (value) => {
 // image_url → return image src (preview: string URL, { value }, { src }, { preview_image }, or nested)
 engine.registerFilter("image_url", (value, options) => {
     const resolved = resolvePreviewImageSrc(value);
-    return resolved || "";
+    return resolved || MISSING_GENERATED_IMAGE_URL;
 });
 
 // img_url (Shopify alias) → same as image_url for preview compatibility
 engine.registerFilter("img_url", (value, size) => {
     const resolved = resolvePreviewImageSrc(value);
-    return resolved || "";
+    return resolved || MISSING_GENERATED_IMAGE_URL;
 });
 
 /** Unwrap common Shopify / metafield image shapes to a string URL for preview. */
@@ -333,10 +337,10 @@ engine.registerFilter("image_tag", (value, cls, loading) => {
     return `<img src="${src}" class="${c}" loading="${l}" alt="">`;
 });
 
-// placeholder_svg_tag - simple SVG placeholder for preview
+// placeholder_svg_tag - missing generated image, keeping the caller's class for layout
 engine.registerFilter("placeholder_svg_tag", (value, cls) => {
-    const c = cls || "placeholder-svg";
-    return `<svg class="${c}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 525.5 525.5" width="525" height="525"><rect width="525.5" height="525.5" fill="#f0f0f0"/><path fill="#ccc" d="M262.7 161.6c-55.7 0-101 45.2-101 101s45.2 101 101 101 101-45.2 101-101-45.3-101-101-101zm0 168.3c-37.1 0-67.2-30.1-67.2-67.2s30.1-67.2 67.2-67.2 67.2 30.1 67.2 67.2-30.1 67.2-67.2 67.2z"/><path fill="#ccc" d="M415.6 214.9c-4.2-9.2-9.4-18-15.4-26.2-6.1-8.2-13.1-15.8-20.9-22.6-7.8-6.9-16.4-12.9-25.6-17.9-9.2-5-18.9-9-28.9-11.9-10-2.9-20.3-4.7-30.7-5.4-10.4-.7-20.9-.3-31.2 1.2-10.3 1.5-20.4 4.3-30 7.9-9.6 3.7-18.7 8.4-27.2 14-8.5 5.6-16.4 12.2-23.6 19.5-7.2 7.3-13.6 15.2-19.2 23.6-5.6 8.5-10.2 17.3-13.9 26.4-3.7 9.1-6.4 18.5-8.1 28-1.7 9.5-2.4 19.2-2 28.8.4 9.6 1.7 19.1 3.8 28.4 2.1 9.3 5 18.4 8.6 27.2 3.6 8.8 7.9 17.2 13 25.1 5.1 7.9 10.9 15.3 17.4 22 6.5 6.7 13.7 12.8 21.5 18.1 7.8 5.3 16.1 9.8 24.9 13.4 8.8 3.6 18 6.3 27.4 8.1 9.4 1.8 18.9 2.6 28.4 2.4 9.5-.2 19-.9 28.3-2.2 9.3-1.3 18.4-3.5 27.2-6.4 8.8-2.9 17.3-6.6 25.4-11 8.1-4.4 15.8-9.5 22.9-15.2 7.1-5.7 13.6-12.2 19.3-19.3 5.7-7.1 10.7-14.8 14.8-22.9 4.1-8.2 7.4-16.8 9.8-25.7 2.4-8.9 3.9-18 4.5-27.2.6-9.2.3-18.5-.9-27.6-1.2-9.1-3.2-18-6-26.6-2.8-8.6-6.3-16.8-10.5-24.6z"/></svg>`;
+    const c = [cls, "roarr-missing-image"].filter(Boolean).join(" ");
+    return `<img src="${MISSING_GENERATED_IMAGE_URL}" alt="Image Not Generated" class="${c}" style="width:100%;height:100%;object-fit:cover;display:block;">`;
 });
 
 // strip_html - remove HTML tags
@@ -583,8 +587,10 @@ const PREVIEW_DOCUMENT_BASE_STYLE = `<style>html{box-sizing:border-box;height:10
  */
 export async function renderTemplate(templateName, context, options = {}) {
     const { stripAssetTags = true, cssContent, jsContent, reinitHooks = [] } = options;
+    const previewContext =
+        context && typeof context === "object" ? withMissingImagePlaceholders(context) : context;
 
-    let html = await engine.renderFile(templateName, context);
+    let html = await engine.renderFile(templateName, previewContext);
 
     if (stripAssetTags) {
         html = html.replace(
