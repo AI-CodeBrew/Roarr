@@ -11,11 +11,10 @@ function getAllBundles(input) {
       const bundlesData = JSON.parse(shopMetafield.value);
       const bundlesArray = bundlesData.bundles || [];
       
-      // Filter active bundles only
-      return bundlesArray.filter(bundle => {
-        const isActive = bundle.isActive !== undefined ? bundle.isActive : true;
-        return isActive;
-      });
+      // Match bundle.liquid: only explicit false/zero flags disable legacy bundles.
+      return bundlesArray.filter(({ isActive }) =>
+        isActive !== false && isActive !== 0 && isActive !== 'false' && isActive !== '0'
+      );
     }
   } catch (e) {
     console.error('Error parsing bundles metafield:', e);

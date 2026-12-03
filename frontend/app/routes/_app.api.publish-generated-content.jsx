@@ -72,14 +72,11 @@ export async function action({ request }) {
       );
     }
 
-    const data = await pythonApiResponse.json().catch(() => ({}));
+    const data = await pythonApiResponse.json();
 
     return new Response(
-      JSON.stringify({
-        success: true,
-        ...data,
-      }),
-      { status: 200, headers: { "Content-Type": "application/json" } },
+      JSON.stringify(data),
+      { status: pythonApiResponse.status, headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
     console.error(

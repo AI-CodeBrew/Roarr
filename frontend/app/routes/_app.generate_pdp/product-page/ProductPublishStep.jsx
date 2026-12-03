@@ -1,3 +1,5 @@
+import { shopifyAuthenticatedFetch } from "../../../lib/shopifyAuthenticatedFetch.js";
+import { awaitPublishHandoff } from "../../../lib/publishHandoff.js";
 import { useState, useEffect, useRef } from "react";
 import { Box } from "@shopify/polaris";
 import { Rocket } from "lucide-react";
@@ -7,29 +9,13 @@ import PublishProgressView from "../../../components/PublishProgressView.jsx";
 import { PrimaryButton, SecondaryButton } from "../../../components/RoarrUI.jsx";
 import { usePages } from "../../../lib/PagesContext";
 import { usePosthogAfterIdentify } from "../../../lib/PosthogIdentityContext";
-import { useDashboardLoaderData } from "../../../lib/DashboardDataContext";
-import { normalizeMarketType } from "../../../lib/posthogMarketType.js";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { CreditWalletWidget } from "../../../components/CreditWalletWidget.jsx";
-import { getProductPageThemeName } from "../../../lib/themeNames.js";
 
 /**
  * Step 6: Publish page
  * Shows a final action button that calls the server-side publish endpoint.
  */
-
-const categoryMap = {
-  health_beauty: "Health & Beauty",
-  fashion: "Fashion",
-  home_kitchen: "Home & Kitchen",
-  kids_toys: "Kids & Toys",
-  car_accessories: "Car Accessories",
-  general: "General",
-};
-
-// Shopify App Store handle - update this if your app handle is different
-// You can find your app handle in the Shopify Partner Dashboard or in your app's URL
-const APP_STORE_HANDLE = "roarr";
 
 function PublishStep({
   productId,
@@ -37,9 +23,6 @@ function PublishStep({
   magicResponse,
   selectedColor,
   onBack,
-  productTitle,
-  productDescription,
-  productHandle,
   pageId,
   selectedTemplate = null,
   hideStepIndicator = false,
@@ -48,9 +31,6 @@ function PublishStep({
   onComplete,
   completeButtonText = "Create New Page",
   pageHeading = null,
-  // If true, treat this publish as part of the onboarding flow
-  // and trigger the review modal after the first page instead of the second.
-  isOnboarding = false,
 }) {
   const shopify = useAppBridge()
   const [isPublishing, setIsPublishing] = useState(false);
@@ -58,18 +38,12 @@ function PublishStep({
   const [publishResult, setPublishResult] = useState(null);
   const [currentPublishStep, setCurrentPublishStep] = useState(0);
   const [isPublishComplete, setIsPublishComplete] = useState(false);
-  const [showReviewModal, setShowReviewModal] = useState(false);
-  const { pages, refreshPages, publishedPages, storeDetails } = usePages();
+  const { refreshPages } = usePages();
   const hasInitiatedPublishRef = useRef(false);
   const [isLoading, setIsLoading] = useState(false);
 
 
   const posthog = usePosthogAfterIdentify();
-  const { marketPreferences = null } = useDashboardLoaderData() || {};
-  const pdpMarketType = normalizeMarketType(
-    marketPreferences?.market_type || marketPreferences?.marketType,
-  );
-
   useEffect(() => {
     if (!posthog || !posthog.__loaded) return;
     posthog.capture('page_viewed', {
@@ -84,31 +58,9 @@ function PublishStep({
     });
   }, [refreshPages]);
 
-  async function handleRequestReview() {
-    try {
-      const result = await shopify.reviews.request();
-      if (!result.success) {
-        console.log(
-          `Review modal not displayed. Reason: ${result.code}: ${result.message}`,
-        );
-      }
-      else {
-        console.log('Review modal displayed successfully');
-      }
-      // If result.success is true, the Shopify admin review modal is shown
-    } catch (error) {
-      console.error('Error requesting review:', error);
-    }
-  }
-
-
-  const REVIEW_DISMISSED_KEY = "roarr_review_dismissed_v1";
-
   const publishSteps = [
     "Preparing Page Data",
-    "Configuring Theme File",
-    "Uploading Sections",
-    "Uploading Templates",
+    "Preparing product block content",
     "Generating Editor URL",
     "Finalizing",
   ];
@@ -136,24 +88,6 @@ function PublishStep({
   };
 
   const previewUrl = getPreviewUrlFromResult(publishResult);
-
-  // The backend publishes in the background (it takes minutes, longer than proxies
-  // keep a request open). Poll the page until the publish started at `startedAt` ends.
-  const waitForPublish = async (startedAt) => {
-    const deadline = Date.now() + 15 * 60 * 1000;
-    while (Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 3000));
-      const res = await fetch(`/api/generation-status/${pageId}`).catch(() => null);
-      const status = res?.ok ? await res.json().catch(() => null) : null;
-      // Skip transient errors and a finished state left over from an earlier publish.
-      if (!status || Number(status.publish_started_at) !== Number(startedAt)) continue;
-      if (status.publish_status === "completed") return status;
-      if (status.publish_status === "failed") {
-        throw new Error(status.publish_error || "Publish failed");
-      }
-    }
-    throw new Error("Publishing is taking longer than expected. Refresh in a minute to check.");
-  };
 
   const handlePublish = async () => {
     // Prevent double calls
@@ -186,52 +120,11 @@ function PublishStep({
       }
     }, 1500);
 
-    const isFirstPush = publishedPages.length === 0;
-
-    if (posthog) {
-      // If first push, update onboarding completion
-      if (isFirstPush) {
-        const installDateRaw = storeDetails?.created_at ?? storeDetails?.createdAt;
-        const installDate = installDateRaw ? new Date(installDateRaw) : null;
-        const hoursCalculated = installDate
-          ? (Date.now() - installDate.getTime()) / (1000 * 60 * 60)
-          : null;
-
-        posthog.capture('pdp_published', {
-          pdp_id: pageId,
-          theme_name: getProductPageThemeName(selectedTemplate, category),
-          template: Number(selectedTemplate) || 1,
-          category: category || "general",
-          is_first_publish: isFirstPush,
-          time_from_install_to_publish_hours: hoursCalculated,
-          market_type: pdpMarketType,
-        })
-
-        posthog.setPersonProperties({
-          onboarding_completed: true,
-        },
-          {
-            first_push_at: new Date().toISOString()
-          }
-        )
-      }
-      else {
-        posthog.capture('pdp_published', {
-          pdp_id: pageId,
-          theme_name: getProductPageThemeName(selectedTemplate, category),
-          template: Number(selectedTemplate) || 1,
-          category: category || "general",
-          is_first_publish: isFirstPush,
-          market_type: pdpMarketType,
-        })
-      }
-    }
-
     try {
       const normalizedSelectedTemplate =
         [1, 2, 3, 4, 5, 6, 7, 8].includes(Number(selectedTemplate)) ? Number(selectedTemplate) : undefined;
 
-      const res = await fetch("/api/publish-page", {
+      const res = await shopifyAuthenticatedFetch(shopify, "/api/publish-page", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -244,29 +137,14 @@ function PublishStep({
         }),
       });
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data?.success === false) {
-        throw new Error(data?.error || `Publish failed (HTTP ${res.status})`);
-      }
-
-      let result = data;
-      if (data?.started) {
-        result = await waitForPublish(data.publish_started_at);
-        void fetch("/api/publish-page", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ intent: "seed_bundle", productId }),
-        }).catch(() => {});
-      }
+      const result = await awaitPublishHandoff(res, () => shopifyAuthenticatedFetch(shopify, `/api/generation-status/${pageId}`));
+      clearInterval(stepInterval);
 
       // Complete all steps
       setCurrentPublishStep(totalSteps);
       setIsPublishComplete(true);
       setPublishResult(result);
 
-      // Show review modal after a short delay (only if not previously dismissed).
-      // - On onboarding flow: after the first published page.
-      // - Everywhere else: after the second published page (current behavior).
     } catch (err) {
       clearInterval(stepInterval);
       setPublishError(err?.message || "Publish failed");
@@ -277,26 +155,6 @@ function PublishStep({
       setIsPublishing(false);
     }
   };
-
-  useEffect(() => {
-    if (!isPublishComplete) return;
-    const pageCount = pages?.length || 0;
-    const targetPageCount = 1;
-
-    // show own review modal when the merchant reaches the target 1 page count.
-    if (pageCount === targetPageCount) {
-      if (showReviewModal) return;
-      setTimeout(() => {
-        setShowReviewModal(true)
-      }, 2000)
-    }
-    else {
-      setTimeout(() => {
-        handleRequestReview()
-      }, 2000)
-    }
-
-  }, [pages, isOnboarding, isPublishComplete])
 
   // If user came from Configuration "Push", auto-trigger publishing once.
   useEffect(() => {
@@ -323,25 +181,9 @@ function PublishStep({
     return "todo";
   };
 
-  const handleReviewNow = () => {
-    // Open Shopify App Store review page
-    const reviewUrl = `https://apps.shopify.com/${APP_STORE_HANDLE}#modal-show=WriteReviewModal`;
-    window.open(reviewUrl, "_blank", "noopener,noreferrer");
-    handleDismissReview();
-  };
-
-  const handleDismissReview = () => {
-    setShowReviewModal(false);
-    try {
-      window.localStorage?.setItem(REVIEW_DISMISSED_KEY, "1");
-    } catch {
-      // Ignore localStorage errors
-    }
-  };
-
   const heading =
     pageHeading ||
-    (publishResult ? "Pushed to Shopify Successfully!" : "Publish to Shopify");
+    (publishResult ? "Finish in the theme editor" : "Publish to Shopify");
 
   return (
     <s-page heading={heading} inlineSize="large">
@@ -396,13 +238,13 @@ function PublishStep({
           }
         >
           <PublishProgressView
-            title={publishResult ? "Pushed to Shopify" : "Publish to Shopify"}
+            title={publishResult ? "Block content prepared" : "Publish to Shopify"}
             description={
               publishResult
-                ? "Your page has been pushed to Shopify. You can review it in your Online Store."
+                ? "Open the product template to place your Roarr app blocks."
                 : isPublishing
-                  ? "We’re pushing your generated page to Shopify. This may take a moment."
-                  : "Click the Push button below to publish your generated page to Shopify."
+                  ? "Saving generated content to product metafields."
+                  : "Prepare the content, then choose its layout in the Shopify theme editor."
             }
             beforeProgress={
               !hideStepIndicator ? (
@@ -416,16 +258,13 @@ function PublishStep({
             statusForIndex={statusForIndex}
             isPublishing={isPublishing}
             isDone={Boolean(publishResult)}
-            successMessage="Your page has been pushed to Shopify and is now live."
-            successLink={previewUrl ? { url: previewUrl, label: "Preview Page" } : null}
+            successMessage="Choose Add block → Apps → Roarr, arrange your blocks, and save. Changes to a shared template apply to every product using it."
+            successLink={previewUrl ? { url: previewUrl, label: "Open product in theme editor" } : null}
             infoTitle="What is happening after 'Push'"
             infoItems={[
-              "Selected product will be updated with the generated title, description, and images",
-              "Sections and templates will be added to the theme",
-              "Dynamic data is stored using metafields of product for easy management",
-              "Images are first uploaded to the content section, then their reference IDs are set in metafields to make them dynamic",
-              "Assigning uploaded template to the product",
-              "You can always edit and customize your page in the theme editor",
+              "Generated block text, color, and body images are saved as product metafields.",
+              "Existing catalog titles, image galleries, publication status, and assigned templates stay unchanged.",
+              "Create and assign a separate product template in Shopify if the layout should apply to just this product.",
             ]}
             error={publishError}
             errorTitle="Push to Shopify Failed"
@@ -434,36 +273,6 @@ function PublishStep({
         </GenerateContainer>
       </Box>
 
-      {/* Review Modal */}
-      {/* <Modal
-        open={showReviewModal}
-        onClose={handleDismissReview}
-        title="Enjoying Roarr?"
-        primaryAction={{
-          content: "Leave a Review",
-          onAction: handleReviewNow,
-        }}
-        secondaryActions={[
-          {
-            content: "Maybe Later",
-            onAction: handleDismissReview,
-          },
-        ]}
-      >
-        <Modal.Section>
-          <BlockStack gap="300">
-            <Text as="p" variant="bodyMd">
-              We're thrilled that you've successfully published your page! Your
-              feedback helps us improve and helps other merchants discover Roarr
-              AI.
-            </Text>
-            <Text as="p" variant="bodyMd" tone="subdued">
-              Would you mind taking a moment to leave us a review on the Shopify
-              App Store?
-            </Text>
-          </BlockStack>
-        </Modal.Section>
-      </Modal> */}
     </s-page>
   );
 }

@@ -172,7 +172,7 @@
       return;
     }
 
-    const variantRadios = productForm.querySelectorAll('input[name="id"]');
+    const variantRadios = productForm.querySelectorAll('input[type="radio"][name="id"]');
     if (variantRadios.length) {
       variantRadios.forEach(function(radio) {
         radio.checked = radio.value === String(variantId);
@@ -262,7 +262,8 @@
   }
 
   function initProductDetails() {
-    // Use event delegation - works even when other scripts replace variant buttons
+    if (window.__roarrProductDetailsInit) return;
+    window.__roarrProductDetailsInit = true;
     document.addEventListener('click', function(e) {
       const button = e.target.closest('.tae-product-details-variant-btn');
       if (!button) return;
@@ -272,10 +273,6 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initProductDetails);
-  } else {
-    initProductDetails();
-  }
+  initProductDetails();
 })();
 

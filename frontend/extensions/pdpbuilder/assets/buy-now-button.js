@@ -1,5 +1,8 @@
 (function () {
-  var initialized = {};
+  if (window.__roarrBuyButton) return;
+  window.__roarrBuyButton = true;
+  const formSelector = 'form[id^="buy-now-form-"]';
+  const pending = new WeakSet();
 
   /**
    * Resolves the theme header section_id for Shopify's Section Rendering API (?section_id=…).
@@ -112,150 +115,72 @@
       });
   }
 
-  function initBuyButton(instanceId) {
-    if (initialized[instanceId]) {
-      return;
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.tae-buy-now-quantity-minus, .tae-buy-now-quantity-plus');
+    const input = button?.closest(formSelector)?.querySelector('input[name="quantity"]');
+    if (!input) return;
+    event.preventDefault();
+    const step = button.classList.contains('tae-buy-now-quantity-plus') ? 1 : -1;
+    input.value = Math.max(1, (parseInt(input.value, 10) || 1) + step);
+  });
+  document.addEventListener('change', ({target}) => {
+    if (target.matches(`${formSelector} input[name="quantity"]`)) {
+      target.value = Math.max(1, parseInt(target.value, 10) || 1);
     }
+  });
+  document.addEventListener('variantChanged', ({detail}) => {
+    if (detail?.variantId) document.querySelectorAll(`${formSelector} input[name="id"]`)
+      .forEach(input => { input.value = detail.variantId; });
+  });
 
-    const form = document.querySelector('#buy-now-form-' + instanceId);
-
-    if (!form) {
-      return;
-    }
-
-    const quantityInput = form.querySelector('input[name="quantity"]');
-    const variantInput = form.querySelector('input[name="id"]');
-    const minusBtn = form.querySelector('.tae-buy-now-quantity-minus');
-    const plusBtn = form.querySelector('.tae-buy-now-quantity-plus');
-
-    // Handle quantity controls
-    if (minusBtn && quantityInput) {
-      minusBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const currentValue = parseInt(quantityInput.value) || 1;
-        if (currentValue > 1) {
-          quantityInput.value = currentValue - 1;
-        }
-      });
-    }
-
-    if (plusBtn && quantityInput) {
-      plusBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const currentValue = parseInt(quantityInput.value) || 1;
-        quantityInput.value = currentValue + 1;
-      });
-    }
-
-    initialized[instanceId] = true;
-
-    // Handle input validation
-    if (quantityInput) {
-      quantityInput.addEventListener('change', function () {
-        const value = parseInt(this.value) || 1;
-        if (value < 1) {
-          this.value = 1;
-        }
-      });
-    }
-
-    // Listen for variant changes from product details
-    document.addEventListener('variantChanged', function (event) {
-      if (variantInput && event.detail && event.detail.variantId) {
-        variantInput.value = event.detail.variantId;
-      }
-    });
-
-    // Handle form submission: Add to cart stays on cart add; other submits go to checkout
-    form.addEventListener('submit', function (event) {
-      var submitter = event.submitter;
-      var isAddToCart =
-        submitter &&
-        submitter.classList &&
-        submitter.classList.contains('tae-add-to-cart-submit');
-
-      event.preventDefault();
-
-      var addToCartBtn = isAddToCart ? submitter : null;
-      if (addToCartBtn) {
-        setAddToCartLoading(addToCartBtn, true);
-      }
-
-      var formData = new FormData(form);
-      var payload = {
-        id: formData.get('id'),
-        quantity: parseInt(formData.get('quantity'), 10) || 1
-      };
-
-      fetch('/cart/add.js', {
+  document.addEventListener('submit', async event => {
+    const form = event.target;
+    if (!form.matches(formSelector) || event.defaultPrevented) return;
+    event.preventDefault();
+    if (pending.has(form)) return;
+    pending.add(form);
+    const button = event.submitter;
+    const adding = button?.classList.contains('tae-add-to-cart-submit');
+    const root = window.Shopify?.routes?.root || '/';
+    let alert = form.querySelector('[data-roarr-cart-error]');
+    if (alert) alert.remove();
+    setAddToCartLoading(button, true);
+    try {
+      const data = new FormData(form);
+      const response = await fetch(root + 'cart/add.js', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      })
-        .then(function (response) {
-          if (!response.ok) {
-            throw new Error('Add to cart failed');
-          }
-          return response.json();
-        })
-        .then(function () {
-          if (!isAddToCart) {
-            window.location.href = '/checkout';
-            return;
-          }
-          return fetch('/cart.js', {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          })
-            .then(function (response) {
-              return response.json();
-            })
-            .then(function () {
-              return fetchAndReplaceHeaderSection();
-            });
-        })
-        .then(function () {
-          if (isAddToCart) {
-            document.dispatchEvent(new CustomEvent('cart:updated', { bubbles: true }));
-          }
-        })
-        .catch(function (error) {
-          console.error('Error:', error);
-          window.location.href = '/cart';
-        })
-        .finally(function () {
-          if (addToCartBtn) {
-            setAddToCartLoading(addToCartBtn, false);
-          }
-        });
-    });
-  }
-
-  function initialize() {
-    const forms = document.querySelectorAll('[id^="buy-now-form-"]');
-    forms.forEach(function (form) {
-      const formId = form.getAttribute('id');
-      if (formId) {
-        const instanceId = formId.replace('buy-now-form-', '');
-        initBuyButton(instanceId);
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ id: data.get('id'), quantity: Math.max(1, parseInt(data.get('quantity'), 10) || 1) }),
+      });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.description || 'Could not add this item to your cart.');
       }
-    });
-  }
-
-  // Initialize on DOM ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initialize);
-  } else {
-    initialize();
-  }
-
-  // Also try to initialize after a short delay to catch dynamically loaded content
-  setTimeout(initialize, 500);
+      const item = await response.json().catch(() => null);
+      if (!item || !(item.id || item.items?.length)) {
+        throw new Error('Could not confirm the add. Check your cart before retrying.');
+      }
+    } catch (error) {
+      alert = document.createElement('p');
+      alert.dataset.roarrCartError = '';
+      alert.setAttribute('role', 'alert');
+      alert.textContent = error instanceof TypeError ? 'Could not confirm the add. Check your cart before retrying.' : error.message;
+      form.append(alert);
+      pending.delete(form);
+      setAddToCartLoading(button, false);
+      return;
+    }
+    // The add succeeded. A header refresh failure must never prompt a second add.
+    try {
+      if (!adding) window.location.assign(root + 'checkout');
+      else {
+        await fetchAndReplaceHeaderSection();
+        document.dispatchEvent(new CustomEvent('cart:updated', { bubbles: true }));
+      }
+    } finally {
+      pending.delete(form);
+      setAddToCartLoading(button, false);
+    }
+  });
 })();
 

@@ -6,10 +6,11 @@ const PILL =
 function SetupStatus({ setup }) {
   const complete = setup.state === "complete";
   const checking = setup.state === "checking";
+  const unavailable = setup.state === "unavailable";
   return (
     <span
       className={PILL}
-      title={complete ? "Roarr is ready to use" : `${setup.completed} of ${setup.total} steps done`}
+      title={unavailable ? "Recheck to verify setup" : checking ? "Checking setup" : complete ? "Roarr is ready to use" : `${setup.completed} of ${setup.total} steps done`}
     >
       {complete ? (
         <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#1e3a8a] text-white">
@@ -19,11 +20,11 @@ function SetupStatus({ setup }) {
         <span
           className={`flex h-6 min-w-6 flex-none items-center justify-center rounded-full px-1 text-[10px] font-bold text-[#1e3a8a] ring-2 ring-inset ring-blue-200 ${checking ? "animate-pulse" : ""}`}
         >
-          {checking ? "" : `${setup.completed}/${setup.total}`}
+          {checking ? "" : unavailable ? "?" : `${setup.completed}/${setup.total}`}
         </span>
       )}
       <span className="font-semibold text-slate-900">
-        {complete ? "Setup complete" : checking ? "Checking setup…" : "Finish setup"}
+        {complete ? "Setup complete" : checking ? "Checking setup…" : unavailable ? "Setup status unavailable" : "Finish setup"}
       </span>
     </span>
   );
@@ -33,6 +34,7 @@ const EMBED_STYLE = {
   on: { circle: "bg-emerald-600 text-white", text: "text-emerald-700" },
   attention: { circle: "bg-amber-500 text-white", text: "text-amber-700" },
   pending: { circle: "bg-slate-200 text-slate-400 animate-pulse", text: "text-slate-500" },
+  unknown: { circle: "bg-slate-200 text-slate-600", text: "text-slate-600" },
 };
 
 function ThemeExtensionStatus({ embed }) {
@@ -47,9 +49,9 @@ function ThemeExtensionStatus({ embed }) {
       <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full ${style.circle}`}>
         {embed.variant === "attention" ? (
           <span className="text-xs font-bold leading-none">!</span>
-        ) : (
+        ) : embed.variant === "on" ? (
           <Check size={13} strokeWidth={3} />
-        )}
+        ) : embed.variant === "unknown" ? "?" : "…"}
       </span>
       <span className="font-semibold text-slate-900">Theme extension</span>
       <span className={`font-medium ${style.text}`}>{embed.label}</span>
@@ -61,7 +63,7 @@ function ThemeExtensionStatus({ embed }) {
  * Dashboard hero: headline, setup + theme extension status.
  * @param {{
  *   storeName: string | null,
- *   setup: { state: "checking" | "complete" | "incomplete", completed: number, total: number },
+ *   setup: { state: "checking" | "complete" | "incomplete" | "unavailable", completed: number, total: number },
  *   embed: { variant: string, label: string, onClick: () => void },
  *   onManageTheme: () => void,
  * }} props

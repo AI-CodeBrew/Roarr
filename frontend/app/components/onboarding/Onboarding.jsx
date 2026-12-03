@@ -50,19 +50,6 @@ export default function Onboarding({ onComplete, shop, locales: localesProp = []
     })
   }, [posthog, posthog.__loaded]);
 
-  const enableAppEmbed = () => {
-    // Enable app embed silently in the background (fire and forget)
-    fetch("/api/enable-app-embed", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-    }).catch((error) => {
-      console.error("Error enabling app embed:", error);
-    });
-  };
-
   const handleStartBuildTypeSelection = () => {
 
     if (posthog && posthog.__loaded) {
@@ -72,13 +59,11 @@ export default function Onboarding({ onComplete, shop, locales: localesProp = []
       });
     }
 
-    enableAppEmbed()
     setActiveOnboardingFlow(null);
     setShowStoreScanStep(true);
   };
 
   const handleChooseBuildType = (buildType) => {
-    console.log('handleChooseBuildType', buildType);
     if (posthog && posthog.__loaded) {
       posthog.capture('onboarding_step_completed', {
         step_number: 3,

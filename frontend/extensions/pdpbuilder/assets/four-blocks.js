@@ -1,17 +1,32 @@
 (function() {
   'use strict';
 
-  function initFourBlocksCarousel() {
-    const carousels = document.querySelectorAll('.tae-four-blocks [data-carousel]');
-    
+  if (window.__roarrFourBlocks) return;
+  window.__roarrFourBlocks = true;
+  const selector = '.tae-four-blocks [data-carousel]';
+  const instances = new WeakMap();
+
+  function initFourBlocksCarousel(root) {
+    const carousels = root.matches?.(selector) ? [root] : root.querySelectorAll(selector);
     carousels.forEach(carousel => {
+      if (instances.has(carousel)) return;
       const track = carousel.querySelector('[data-track]');
+      if (!track) return;
       const items = track.querySelectorAll('.tae-four-blocks-item');
       const dotsContainer = carousel.querySelector('[data-dots]');
       const prevBtn = carousel.querySelector('[data-prev]');
       const nextBtn = carousel.querySelector('[data-next]');
       
       if (items.length === 0) return;
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      let frame, resizeTimeout;
+      instances.set(carousel, () => {
+        controller.abort();
+        clearTimeout(resizeTimeout);
+        cancelAnimationFrame(frame);
+        instances.delete(carousel);
+      });
       
       let currentIndex = 0;
       let isMobile = window.innerWidth <= 767;
@@ -67,8 +82,10 @@
       }
 
       function scheduleEqualize() {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
+        if (controller.signal.aborted) return;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => {
             equalizeLayout1Heights();
             equalizeLayout2TextCards();
           });
@@ -103,7 +120,6 @@
           if (i === 0) dot.classList.add('is-active');
           dot.setAttribute('data-index', i);
           dot.setAttribute('aria-label', `Go to block ${i + 1}`);
-          dot.addEventListener('click', () => goToSlide(i));
           dotsContainer.appendChild(dot);
         }
       }
@@ -153,13 +169,17 @@
         scheduleEqualize();
       }
       
+      dotsContainer?.addEventListener('click', event => {
+        const dot = event.target.closest('button[data-index]');
+        if (dot) goToSlide(Number(dot.dataset.index));
+      }, options);
+
       // Handle window resize
-      let resizeTimeout;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(() => {
           const wasMobile = isMobile;
-          isMobile = needsCarousel();
+          isMobile = window.innerWidth <= 767;
           
           if (wasMobile !== isMobile) {
             currentIndex = 0;
@@ -169,7 +189,7 @@
           // Re-equalize heights after resize as content may wrap differently
           scheduleEqualize();
         }, 250);
-      });
+      }, options);
       
       // Touch/swipe support for mobile
       let startX = 0;
@@ -178,10 +198,10 @@
       
       track.addEventListener('touchstart', (e) => {
         if (!needsCarousel() || !isMobile) return;
-        startX = e.touches[0].clientX;
+        startX = currentX = e.touches[0].clientX;
         isDragging = true;
         track.style.transition = 'none';
-      });
+      }, options);
       
       track.addEventListener('touchmove', (e) => {
         if (!isDragging || !needsCarousel() || !isMobile) return;
@@ -190,7 +210,7 @@
         const baseTranslate = -getOffsetForIndex(currentIndex);
         const translate = baseTranslate - diff;
         track.style.transform = `translateX(${translate}px)`;
-      });
+      }, options);
       
       track.addEventListener('touchend', () => {
         if (!isDragging || !needsCarousel() || !isMobile) return;
@@ -210,7 +230,7 @@
         }
         
         updateCarousel();
-      });
+      }, options);
       
       // Chevron navigation for desktop/tablet
       if (prevBtn) {
@@ -218,7 +238,7 @@
           if (!needsCarousel()) return;
           currentIndex = Math.max(0, currentIndex - 1);
           updateCarousel();
-        });
+        }, options);
       }
       
       if (nextBtn) {
@@ -226,7 +246,7 @@
           if (!needsCarousel()) return;
           currentIndex = Math.min(items.length - slidesPerView(), currentIndex + 1);
           updateCarousel();
-        });
+        }, options);
       }
       
       // Initialize
@@ -244,7 +264,7 @@
             if (pending <= 0) {
               scheduleEqualize();
             }
-          });
+          }, options);
         });
       } else {
         // No images or already loaded – still ensure equal heights once
@@ -260,11 +280,35 @@
     });
   }
   
-  // Initialize when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFourBlocksCarousel);
-  } else {
-    initFourBlocksCarousel();
+  function unload(root) {
+    // Detached subtrees may no longer match their original ancestor selector.
+    if (root.nodeType !== 1) return;
+    instances.get(root)?.();
+    root.querySelectorAll('[data-carousel]').forEach(node => instances.get(node)?.());
   }
+  document.addEventListener('shopify:section:unload', e => unload(e.target));
+  for (const event of ['shopify:section:load', 'shopify:block:select']) {
+    document.addEventListener(event, e => initFourBlocksCarousel(e.target));
+  }
+  const parts = '[data-track], [data-prev], [data-next], [data-dots], .tae-four-blocks-item';
+  const observer = new MutationObserver(records => {
+    const changed = new Set();
+    for (const record of records) {
+      const carousel = record.target.closest?.(selector);
+      if (carousel?.isConnected && [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.nodeType === 1 && (node.matches(parts) || node.querySelector(parts))
+      )) changed.add(carousel);
+      record.removedNodes.forEach(node => { if (!node.isConnected) unload(node); });
+      record.addedNodes.forEach(node => {
+        if (node.nodeType !== 1 || !node.isConnected) return;
+        initFourBlocksCarousel(node.closest(selector) || node);
+      });
+    }
+    for (const carousel of changed) {
+      instances.get(carousel)?.();
+      initFourBlocksCarousel(carousel);
+    }
+  });
+  observer.observe(document, { childList: true, subtree: true });
+  initFourBlocksCarousel(document);
 })();
-

@@ -1,5 +1,4 @@
 import { authenticate } from "../shopify.server";
-import { seedDefaultBundleIfNeeded } from "./_app.bundles/seedDefaultBundle.server";
 
 const PYTHON_API_URL = process.env.PYTHON_API_URL || "http://localhost:8000";
 
@@ -9,7 +8,7 @@ const PYTHON_API_URL = process.env.PYTHON_API_URL || "http://localhost:8000";
  */
 export async function action({ request }) {
   const requestData = await authenticate.admin(request);
-  const { admin, session } = requestData;
+  const { session } = requestData;
 
   try {
     if (request.method !== "POST") {
@@ -63,13 +62,6 @@ export async function action({ request }) {
         { status: pythonApiResponse.status, headers: { "Content-Type": "application/json" } },
       );
     }
-
-    // The store publish writes `templates/product.json`, so every product renders
-    // the bundle block and a global default is safe.
-    void seedDefaultBundleIfNeeded(admin, {
-      scope: "global",
-      shopifyJwtToken,
-    }).catch((e) => console.error("[SeedDefaultBundle] failed:", e?.message));
 
     return new Response(JSON.stringify(data), {
       status: pythonApiResponse.status || 200,

@@ -1,9 +1,5 @@
 {%- liquid
   assign s = block.settings
-  unless shop.metafields.app.block_control.value
-    break
-  endunless
-
   assign m = product.metafields.roarr
   assign c = m.color_schema.value | default: m.color_schema | default: '#111'
   assign img = s.image | default: m.feature_image.value | default: m.feature_image
@@ -70,7 +66,7 @@
 
 <link rel="stylesheet" href="{{ 'circular-feature-ring.css' | asset_url }}" media="all">
 
-<div class="cfr-wrapper tae-circular-feature-ring cfr-image-{{ pos }} cfr-mobile-layout-{{ s.mobile_layout | default: 'timeline' }} cfr-mobile-cards-{{ s.mobile_cards_layout | default: 'stacked' }} tae-circular-feature-ring-{{ block.id | replace: '_', '-' | downcase }} app_blocks_class" style="display: none; --cfr-heading-color: {{ c }}; --cfr-timeline-color: {{ c }}; --cfr-image-radius: {{ s.image_border_radius | default: 50 }}%;">
+<div class="cfr-wrapper tae-circular-feature-ring cfr-image-{{ pos }} cfr-mobile-layout-{{ s.mobile_layout | default: 'timeline' }} cfr-mobile-cards-{{ s.mobile_cards_layout | default: 'stacked' }} tae-circular-feature-ring-{{ block.id | replace: '_', '-' | downcase }} app_blocks_class" id="roarr-{{ block.id }}" {{ block.shopify_attributes }} style="--cfr-heading-color: {{ c }}; --cfr-timeline-color: {{ c }}; --cfr-image-radius: {{ s.image_border_radius | default: 50 }}%;">
   <div class="cfr-container">
     <div class="cfr-header">
       {% if h != blank %}<h3>{{ h }}</h3>{% endif %}

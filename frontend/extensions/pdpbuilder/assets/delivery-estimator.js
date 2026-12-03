@@ -1,9 +1,14 @@
 (function() {
+  if (window.__roarrDeliveryEstimator) return;
+  window.__roarrDeliveryEstimator = true;
   class DeliveryEstimator extends HTMLElement {
     connectedCallback() {
       this.renderDates();
       this.stagger();
-      this.initServiceAccordion();
+      this.addEventListener('click', this.onToggle);
+    }
+    disconnectedCallback() {
+      this.removeEventListener('click', this.onToggle);
     }
     renderDates() {
       const today = new Date();
@@ -47,53 +52,52 @@
       });
     }
 
-    initServiceAccordion() {
-      const accordion = this.querySelector('[data-service-accordion]');
-      if (!accordion) return;
-
+    onToggle(event) {
+      const toggle = event.target.closest('[data-service-toggle]');
+      const accordion = toggle?.closest('[data-service-accordion]');
+      if (!accordion || !this.contains(accordion)) return;
       const toggles = accordion.querySelectorAll('[data-service-toggle]');
       const contents = accordion.querySelectorAll('[data-service-content]');
-
-      toggles.forEach((toggle) => {
-        toggle.addEventListener('click', () => {
-          const target = toggle.dataset.serviceToggle;
-          const targetContent = accordion.querySelector('[data-service-content="' + target + '"]');
-          const isOpen = targetContent && targetContent.classList.contains('active');
-
-          contents.forEach((content) => content.classList.remove('active'));
-          toggles.forEach((btn) => {
-            btn.setAttribute('aria-expanded', 'false');
-            btn.classList.remove('is-active');
-          });
-
-          if (!isOpen && targetContent) {
-            targetContent.classList.add('active');
-            toggle.setAttribute('aria-expanded', 'true');
-            toggle.classList.add('is-active');
-          }
-        });
+      const target = [...contents].find(node => node.dataset.serviceContent === toggle.dataset.serviceToggle);
+      const open = target && !target.classList.contains('active');
+      contents.forEach(node => node.classList.toggle('active', !!open && node === target));
+      toggles.forEach(btn => {
+        btn.setAttribute('aria-expanded', String(!!open && btn === toggle));
+        btn.classList.toggle('is-active', !!open && btn === toggle);
       });
     }
   }
 
   // Initialize on DOM ready
-  function initializeAll() {
-    const estimators = document.querySelectorAll('[class*="de-fe"]');
+  function initializeAll(root) {
+    const estimators = root.matches?.('.de-fe') ? [root] : root.querySelectorAll('.de-fe');
     estimators.forEach(function(estimator) {
       const tagName = estimator.tagName.toLowerCase();
       if (tagName.startsWith('delivery-estimator-')) {
         // Define the custom element with the specific tag name if not already defined
         if (!customElements.get(tagName)) {
-          customElements.define(tagName, DeliveryEstimator);
+          customElements.define(tagName, class extends DeliveryEstimator {});
         }
       }
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeAll);
-  } else {
-    initializeAll();
-  }
+  initializeAll(document);
+  new MutationObserver(records => {
+    const changed = new Set();
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== 1 || !node.isConnected) continue;
+        initializeAll(node);
+        const host = node.parentElement?.closest('.de-fe');
+        if (host instanceof DeliveryEstimator) changed.add(host);
+      }
+    }
+    // A previously registered tag can connect before its children are parsed.
+    for (const host of changed) { host.renderDates(); host.stagger(); }
+  }).observe(document, { childList: true, subtree: true });
+  ['shopify:section:load', 'shopify:block:select'].forEach(function (evt) {
+    document.addEventListener(evt, e => initializeAll(e.target));
+  });
 })();
 

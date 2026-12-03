@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useSearchParams, useOutletContext } from "react-router";
 import { buildEmbeddedHref } from "../lib/embeddedNavigation";
 import { usePages } from "../lib/PagesContext";
+import { awaitPublishHandoff } from "../lib/publishHandoff.js";
 import {
   Box,
   BlockStack,
@@ -181,6 +182,7 @@ export default function PagesTable({
   const [openActionsMenuId, setOpenActionsMenuId] = useState(null);
   const [togglingEnabled, setTogglingEnabled] = useState({});
   const [toggleSuccessToast, setToggleSuccessToast] = useState(null);
+  const [toggleEditorLink, setToggleEditorLink] = useState(null);
   const { mode, setMode } = useSetIndexFiltersMode();
   const [searchParams] = useSearchParams();
   const hasProcessedProductIdRef = useRef(false);
@@ -577,9 +579,11 @@ export default function PagesTable({
     setTogglingEnabled((prev) => ({ ...prev, [pageId]: true }));
 
     // Optimistic UI update
-    setAllPages((prev) =>
-      prev.map((p) => (p.PK === pageId ? { ...p, is_enabled: !!nextEnabled } : p)),
-    );
+    if (!nextEnabled) {
+      setAllPages((prev) =>
+        prev.map((p) => (p.PK === pageId ? { ...p, is_enabled: false } : p)),
+      );
+    }
 
     posthog?.capture('pdp_toggle_changed', {
       pdp_id: pageId,
@@ -603,16 +607,17 @@ export default function PagesTable({
         throw new Error(errorData.error || "Failed to update enabled status");
       }
 
+      if (nextEnabled) {
+        const status = await awaitPublishHandoff(response, () => fetch(`/api/generation-status/${pageId}`));
+        setToggleEditorLink(status.preview_link);
+        return;
+      }
       const data = await response.json().catch(() => ({}));
       if (!data?.success) {
         throw new Error(data?.error || "Failed to update enabled status");
       }
 
-      setToggleSuccessToast(
-        nextEnabled
-          ? "Roarr version is now applied on the product page."
-          : "Product page reverted to the original version.",
-      );
+      setToggleSuccessToast("Product page reverted to the original version.");
     } catch (err) {
       console.error("Error updating enabled status:", err);
 
@@ -909,6 +914,12 @@ export default function PagesTable({
     <PagesTableFrameHost>
       <Frame>
         {toggleToastMarkup}
+        {toggleEditorLink && (
+          <Modal open onClose={() => setToggleEditorLink(null)} title="Finish in the theme editor"
+            primaryAction={{ content: "Open theme editor", url: toggleEditorLink, external: true }}>
+            <Modal.Section>Block content is prepared. Add the Roarr blocks to the product template and save. Its previous catalog content and template assignment were not changed.</Modal.Section>
+          </Modal>
+        )}
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-slate-900">{sectionTitle}</h2>

@@ -2,6 +2,23 @@
  * Bundle Styles - Injects CSS variables for bundle UI from data attributes
  */
 (function () {
+  if (window.__roarrBundleStyles) return;
+  window.__roarrBundleStyles = true;
+  const owned = new Map();
+  function unregister(container) {
+    const previous = owned.get(container);
+    if (!previous) return;
+    const index = previous.list.indexOf(previous.entry);
+    if (index >= 0) previous.list.splice(index, 1);
+    owned.delete(container);
+  }
+  function register(container, entry) {
+    unregister(container);
+    const list = window.BUNDLE_DATA?.bundles;
+    if (!Array.isArray(list)) return;
+    list.push(entry);
+    owned.set(container, { list, entry });
+  }
   const DEFAULT_PRIMARY = { r: 163, g: 78, b: 78 };
   const DEFAULT_BADGE = { r: 245, g: 158, b: 11 };
   const DEFAULT_LIMITED_OFFER = { r: 17, g: 24, b: 39 };
@@ -92,7 +109,7 @@
       );
 
       if (window.BUNDLE_DATA) {
-        window.BUNDLE_DATA.bundles.push({
+        register(container, {
           id: container.getAttribute('data-bundle-id'),
           type: 'discounted',
           productId: container.getAttribute('data-product-id'),
@@ -131,7 +148,7 @@
       );
 
       if (window.BUNDLE_DATA) {
-        window.BUNDLE_DATA.bundles.push({
+        register(container, {
           id: container.getAttribute('data-bundle-id'),
           type: 'upselling',
           productId: container.getAttribute('data-product-id'),
@@ -146,6 +163,7 @@
   }
 
   function init() {
+    for (const container of owned.keys()) if (!container.isConnected) unregister(container);
     initDiscountedBundles();
     initUpsellingBundles();
   }
@@ -155,4 +173,16 @@
   } else {
     init();
   }
+  ['shopify:section:load', 'shopify:block:select'].forEach(function (evt) {
+    document.addEventListener(evt, init);
+  });
+  document.addEventListener('shopify:section:unload', e => {
+    for (const container of owned.keys()) if (e.target.contains(container)) unregister(container);
+  });
+  const selector = '.bundle-save-container, .bundle-box';
+  new MutationObserver(records => {
+    if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
+      node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector))
+    ))) init();
+  }).observe(document, { childList: true, subtree: true });
 })();

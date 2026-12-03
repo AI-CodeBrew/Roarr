@@ -1,19 +1,32 @@
 (function() {
   'use strict';
+  if (window.__roarrBeforeAfter) return;
+  window.__roarrBeforeAfter = true;
+  const active = new Map();
 
   function initBeforeAfter() {
     const containers = document.querySelectorAll('[data-ba-container]');
     
     containers.forEach(container => {
       // Skip containers already wired up (re-runs after theme editor events)
-      if (container.dataset.baReady === '1') return;
-      container.dataset.baReady = '1';
+      if (active.has(container)) return;
 
       const over = container.querySelector('[data-ba-over]');
       const divider = container.querySelector('[data-ba-divider]');
       const handle = container.querySelector('[data-ba-handle]');
       
       if (!over || !divider || !handle) return;
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      const touchOptions = { ...options, passive: false };
+      let resizeTimeout;
+      active.set(container, () => {
+        controller.abort();
+        clearTimeout(resizeTimeout);
+        container.classList.remove('is-dragging');
+        container.style.cursor = '';
+        active.delete(container);
+      });
       
       let isDragging = false;
       let startX = 0;
@@ -98,40 +111,39 @@
       }
       
       // Attach event listeners to handle
-      handle.addEventListener('mousedown', handleStart);
-      handle.addEventListener('touchstart', handleStart, { passive: false });
+      handle.addEventListener('mousedown', handleStart, options);
+      handle.addEventListener('touchstart', handleStart, touchOptions);
       
       // Attach to document for mouse move/end (to handle dragging outside container)
-      document.addEventListener('mousemove', handleMove);
-      document.addEventListener('mouseup', handleEnd);
-      document.addEventListener('touchmove', handleMove, { passive: false });
-      document.addEventListener('touchend', handleEnd);
+      document.addEventListener('mousemove', handleMove, options);
+      document.addEventListener('mouseup', handleEnd, options);
+      document.addEventListener('touchmove', handleMove, touchOptions);
+      document.addEventListener('touchend', handleEnd, options);
       
       // Also allow clicking/dragging on the container itself
       container.addEventListener('mousedown', (e) => {
         if (e.target === handle || handle.contains(e.target)) return;
         handleStart(e);
         handleMove(e);
-      });
+      }, options);
       
       container.addEventListener('touchstart', (e) => {
         if (e.target === handle || handle.contains(e.target)) return;
         handleStart(e);
         handleMove(e);
-      }, { passive: false });
+      }, touchOptions);
       
       // Initialize with default split
       currentSplit = getInitialSplit();
       updateSplit(currentSplit);
       
       // Handle window resize
-      let resizeTimeout;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(() => {
           updateSplit(currentSplit);
         }, 100);
-      });
+      }, options);
     });
   }
   
@@ -168,6 +180,15 @@
   }
 
   document.addEventListener('click', onButtonClick);
+  document.addEventListener('shopify:section:unload', e => {
+    for (const [node, cleanup] of active) if (e.target.contains(node)) cleanup();
+  });
+  new MutationObserver(records => {
+    for (const [node, cleanup] of active) if (!node.isConnected) cleanup();
+    if (records.some(record => [...record.addedNodes].some(node => node.nodeType === 1 &&
+      (node.closest('[data-ba-container]') || node.querySelector('[data-ba-container]'))
+    ))) initBeforeAfter();
+  }).observe(document, { childList: true, subtree: true });
 
   // Theme editor: re-initialize when sections/blocks are added, reloaded or selected
   ['shopify:section:load', 'shopify:block:select', 'shopify:section:select'].forEach(evt => {

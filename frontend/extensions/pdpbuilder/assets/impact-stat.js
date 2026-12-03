@@ -1,11 +1,11 @@
 (function(){
+  if (window.__roarrImpactStat) return;
+  window.__roarrImpactStat = true;
+  const animations = new WeakMap();
   window.initImpactStatDials = function(root) {
     if(!root) return;
     
     const anim = dial => {
-      if(dial.dataset.animated === '1') return;
-      dial.dataset.animated = '1';
-      
       const svg = dial.querySelector('.impact__svg');
       const track = dial.querySelector('.impact__track');
       const prog = dial.querySelector('.impact__progress');
@@ -40,18 +40,19 @@
       const endVal = percent;
       
       const tick = now => {
+        if (!dial.isConnected) return;
         const t = Math.min(1, (now - start) / duration);
         const v = Math.round(endVal * t);
         textEl.innerHTML = v + '<small>%</small>';
         prog.style.strokeDashoffset = C * (1 - (v / 100));
-        if(t < 1) requestAnimationFrame(tick);
+        if(t < 1) animations.set(dial, requestAnimationFrame(tick));
       };
       
-      requestAnimationFrame(tick);
+      cancelAnimationFrame(animations.get(dial));
+      animations.set(dial, requestAnimationFrame(tick));
     };
     
     // Reset all dials and re-animate
-    root.querySelectorAll('.impact__dial').forEach(d => d.dataset.animated = '');
     root.querySelectorAll('.impact__dial').forEach(anim);
   };
   
@@ -69,11 +70,17 @@
   }
   
   // Re-animate when block is selected in Shopify editor
-  document.addEventListener('shopify:block:select', e => {
-    const root = e.target.closest('.impact');
-    if(root && window.initImpactStatDials) {
-      window.initImpactStatDials(root);
-    }
-  });
+  function initializeSection(e) {
+    const root = e.target.closest?.('.impact');
+    if (root) window.initImpactStatDials(root);
+    else e.target.querySelectorAll('.impact').forEach(window.initImpactStatDials);
+  }
+  document.addEventListener('shopify:section:load', initializeSection);
+  document.addEventListener('shopify:block:select', initializeSection);
+  new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+    if (node.nodeType !== 1 || !node.isConnected) return;
+    if (node.matches('.impact')) window.initImpactStatDials(node);
+    else node.querySelectorAll('.impact').forEach(window.initImpactStatDials);
+  }))).observe(document, { childList: true, subtree: true });
 })();
 

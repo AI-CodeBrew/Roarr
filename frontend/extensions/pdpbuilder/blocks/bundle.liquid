@@ -1,11 +1,7 @@
-{%- if shop.metafields.app.block_control.value == true -%}
-{%- assign money_fmt = '{{' | append: 'amount}}' -%}
-<script>window.SHOP_MONEY_FORMAT={{ shop.money_format | default: money_fmt | json }};</script>
 {%- assign sv = product.selected_or_first_available_variant | default: product.variants.first -%}
-{%- assign unit_price = sv.price | default: product.price | default: product.price_min | default: 0 -%}
 {%- assign ba = shop.metafields.roarr_bundle.bundles.value.bundles -%}
-{%- if ba -%}
 {%- assign b = null -%}
+{%- if product.id and sv.id and sv.available -%}
 {%- assign most_recent_created_at = '' -%}
 {%- assign product_id_parts = product.id | split: '/' -%}
 {%- assign current_product_numeric_id = product_id_parts | last -%}
@@ -13,6 +9,9 @@
 {%- assign bia = bi.isActive -%}
 {%- unless bia == false or bia == 'false' or bia == 0 or bia == '0' -%}
 {%- assign pst = bi.productSelectionType -%}
+{%- if pst == blank -%}
+{%- if bi.scope == 'global' -%}{%- assign pst = 'global' -%}{%- else -%}{%- assign pst = 'include' -%}{%- endif -%}
+{%- endif -%}
 {%- assign is_applicable = false -%}
 {%- if pst == 'global' -%}
 {%- assign is_applicable = true -%}
@@ -44,19 +43,19 @@
 {%- if most_recent_created_at == blank or bi_created_at > most_recent_created_at -%}
 {%- assign b = bi -%}{%- assign most_recent_created_at = bi_created_at -%}
 {%- endif -%}
-{%- elsif most_recent_created_at == blank -%}
+{%- elsif b == null -%}
 {%- assign b = bi -%}
 {%- endif -%}
 {%- endif -%}
 {%- endunless -%}
 {%- endfor -%}
 {%- endif -%}
-{%- if b != null -%}
-{%- assign biar = b.isActive -%}
-{%- unless biar == false or biar == 'false' or biar == 0 or biar == '0' -%}
-{%- if b.type == 'discounted' -%}
+{%- assign bundle_type = b.type | default: 'discounted' -%}
+{%- if b != null and bundle_type == 'discounted' and b.quantityDiscountTiers != blank -%}
+{%- assign money_fmt = '{{' | append: 'amount}}' -%}
+{%- assign unit_price = sv.price -%}
 {%- assign ss = b.styleSettings -%}
-<div class="bundle-save-container" data-variant-gid="{{sv.id}}" data-product-id="{{product.id}}" data-current-variant-id="{{sv.id | split: '/' | last}}" data-current-variant-price="{{unit_price}}" data-bundle-id="{{b.id}}" data-bundle-type="discounted" data-money-format="{{ shop.money_format | default: money_fmt | escape }}" data-primary-color="{{ss.primaryColor | default: '#a34e4e'}}" data-corner-roundness="{{ss.cornerRoundness}}" data-breathing-space="{{ss.breathingSpace}}" data-most-popular-badge-color="{{ss.mostPopularBadgeColor | default: '#F59E0B'}}" data-limited-offer-badge-color="{{ss.limitedOfferBadgeColor | default: '#111827'}}" data-tier-name-color="{{ss.tierNameColor | default: '#333333'}}" data-tier-card-fill-color="{{ss.tierCardFillColor | default: '#FFFFFF'}}" style="--bundle-primary-color:{{ss.primaryColor | default: '#a34e4e'}};--bundle-primary-color-rgb:{{ss.primaryColorRgb | default: '163, 78, 78'}};--bundle-corner-roundness:{{ss.cornerRoundness | default: 9}}px;--bundle-most-popular-badge-color:{{ss.mostPopularBadgeColor | default: '#F59E0B'}};--bundle-limited-offer-badge-color:{{ss.limitedOfferBadgeColor | default: '#111827'}};--bundle-tier-name-color:{{ss.tierNameColor | default: '#333333'}};--bundle-tier-card-fill-color:{{ss.tierCardFillColor | default: '#FFFFFF'}};">
+<div {{ block.shopify_attributes }} id="roarr-bundle-{{ block.id }}" class="bundle-save-container" data-variant-gid="{{sv.id}}" data-product-id="{{product.id}}" data-current-variant-id="{{sv.id | split: '/' | last}}" data-current-variant-price="{{unit_price}}" data-bundle-id="{{b.id}}" data-bundle-type="discounted" data-money-format="{{ shop.money_format | default: money_fmt | escape }}" data-primary-color="{{ss.primaryColor | default: '#a34e4e'}}" data-corner-roundness="{{ss.cornerRoundness}}" data-breathing-space="{{ss.breathingSpace}}" data-most-popular-badge-color="{{ss.mostPopularBadgeColor | default: '#F59E0B'}}" data-limited-offer-badge-color="{{ss.limitedOfferBadgeColor | default: '#111827'}}" data-tier-name-color="{{ss.tierNameColor | default: '#333333'}}" data-tier-card-fill-color="{{ss.tierCardFillColor | default: '#FFFFFF'}}" style="--bundle-primary-color:{{ss.primaryColor | default: '#a34e4e'}};--bundle-primary-color-rgb:{{ss.primaryColorRgb | default: '163, 78, 78'}};--bundle-corner-roundness:{{ss.cornerRoundness | default: 9}}px;--bundle-most-popular-badge-color:{{ss.mostPopularBadgeColor | default: '#F59E0B'}};--bundle-limited-offer-badge-color:{{ss.limitedOfferBadgeColor | default: '#111827'}};--bundle-tier-name-color:{{ss.tierNameColor | default: '#333333'}};--bundle-tier-card-fill-color:{{ss.tierCardFillColor | default: '#FFFFFF'}};">
 <div class="bundle-header-with-lines"><div class="bundle-header-line"></div><h2>{{ b.sectionHeader | default: 'Buy More Save More' }}</h2><div class="bundle-header-line"></div></div>
 <div class="bundle-options" style="gap:{{ss.breathingSpace}}px;">
 {%- for t in b.quantityDiscountTiers -%}
@@ -74,19 +73,22 @@
 {%- assign fac = t.flatAmount | default: t.discountValue | default: 0 | times: 100 -%}
 {%- assign dtc = otc | minus: fac -%}
 {%- if dtc < 0 -%}{%- assign dtc = 0 -%}{%- endif -%}
+{%- elsif tdt == 'specificPrice' -%}
+{%- assign dtc = t.specificPrice | default: t.discountValue | default: 0 | times: 100 | at_most: otc -%}
 {%- elsif tdt == 'bogo' -%}
 {%- assign dtc = unit_price | times: tbx -%}
-{%- assign otc = unit_price | times: tbx | plus: unit_price | times: tgy -%}
+{%- assign tq = tbx | plus: tgy -%}
+{%- assign otc = unit_price | times: tq -%}
 {%- else -%}
 {%- assign dtc = otc -%}
 {%- endif -%}
 {%- assign save_cents = otc | minus: dtc -%}
-<label class="bundle-option bundle-option-wrapper" data-quantity="{{tq}}" data-discount-type="{{tdt}}" data-buy-x="{{tbx}}" data-get-y-free="{{tgy}}" data-show-savings="{{ t.showSavings | default: true }}" data-limited-ends-at="{{ t.limitedOfferEndsAt | default: '' }}"{% if forloop.first %} data-selected="true"{% endif %} style="border-radius:{{ss.cornerRoundness}}px;">
+<label class="bundle-option bundle-option-wrapper" data-quantity="{{tq}}" data-discount-type="{{tdt}}" data-discount-value="{{ t.discountPercentage | default: t.discountValue | default: 0 }}" data-flat-cents="{{ t.flatAmount | default: t.discountValue | default: 0 | times: 100 }}" data-specific-price-cents="{{ t.specificPrice | default: t.discountValue | default: 0 | times: 100 }}" data-buy-x="{{tbx}}" data-get-y-free="{{tgy}}" data-show-savings="{{ t.showSavings | default: true, allow_false: true }}" data-limited-ends-at="{{ t.limitedOfferEndsAt | default: '' }}"{% if forloop.first %} data-selected="true"{% endif %} style="border-radius:{{ss.cornerRoundness}}px;">
 {%- if t.showMostPopular -%}<div class="bundle-most-popular-badge"><span class="bundle-most-popular-star" aria-hidden="true"></span>{{ t.mostPopularText }}</div>{%- endif -%}
 {%- if t.limitedOfferEnabled and t.limitedOfferEndsAt != blank -%}
 <div class="bundle-limited-offer-badge" data-ends-at="{{ t.limitedOfferEndsAt }}" data-label="{{ t.limitedOfferLabel | default: 'Limited offer' | escape }}"><span class="bundle-limited-offer-label">{{ t.limitedOfferLabel | default: 'Limited offer' }}</span><span class="bundle-limited-offer-countdown"></span></div>
 {%- endif -%}
-<input type="radio" name="bundle-quantity-{{product.id}}" value="{{tq}}" class="bundle-quantity-radio" data-product-id="{{product.id}}"{% if forloop.first %} checked{% endif %}>
+<input type="radio" name="bundle-quantity-{{block.id}}" value="{{tq}}" class="bundle-quantity-radio" data-product-id="{{product.id}}"{% if forloop.first %} checked{% endif %}>
 <div class="bundle-option-details">
 <div class="bundle-option-title">{{ t.title | default: 'Buy ' }}</div>
 {%- if t.showDiscountBadge -%}<div class="bundle-option-discount">{{ t.discountBadge | default: '' }}</div>{%- endif -%}
@@ -101,10 +103,9 @@
 {%- endfor -%}
 </div>
 </div>
-{%- else -%}<div></div>{%- endif -%}
-{%- endunless -%}
-{%- endif -%}
 <link rel="stylesheet" href="{{ 'bundle.css' | asset_url }}" media="all">
 <script src="{{ 'bundle.js' | asset_url }}" type="module" defer></script>
+{%- else -%}
+<p id="roarr-bundle-empty-{{ block.id }}" {{ block.shopify_attributes }}>{% if request.design_mode %}Create and publish a quantity offer for this product in Roarr.{% else %}No quantity offers available for this product.{% endif %}</p>
 {%- endif -%}
-{% schema %}{"name":"Roarr Bundler","target":"section","settings":[]}{% endschema %}
+{% schema %}{"name":"Roarr Bundler","target":"section","enabled_on":{"templates":["product"]},"settings":[]}{% endschema %}

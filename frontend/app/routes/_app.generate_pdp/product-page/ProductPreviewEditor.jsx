@@ -222,7 +222,7 @@ export const ProductPreviewEditor = ({
                     else return response.json().then((d) => { throw new Error(d?.error || 'Failed to update'); });
                 })
                 .catch((error) => {
-                    console.error('Error updating published page:', error);
+                    shopify?.toast?.show(error?.message || 'Could not save product content.', { isError: true });
                     done();
                 });
         } else {

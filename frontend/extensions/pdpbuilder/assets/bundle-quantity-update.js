@@ -4,6 +4,15 @@
     return;
   }
   window.QUANTITY_DISCOUNT_BUNDLES_INITIALIZED = true;
+  const active = new Map();
+  const legacyRules = new WeakMap();
+
+  function numberAttr(el, name) {
+    const raw = el?.getAttribute(name);
+    if (raw == null || !raw.trim()) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  }
 
   /**
    * Initialize quantity discount bundle functionality
@@ -16,19 +25,25 @@
 
     bundleContainers.forEach((container) => {
       // Skip if already initialized
-      if (container.dataset.bundleInitialized === "true") {
-        return;
-      }
-      container.dataset.bundleInitialized = "true";
+      if (active.has(container)) return;
 
       // Get product ID and current variant from data attributes
       const productId = container.getAttribute("data-product-id");
       let currentVariantId = container.getAttribute("data-current-variant-id");
 
       if (!productId) {
-        console.warn("[Bundle] No product ID found on bundle container");
         return;
       }
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      let timer, retry, variantTimer;
+      active.set(container, () => {
+        controller.abort();
+        clearInterval(timer);
+        clearTimeout(retry);
+        clearTimeout(variantTimer);
+        active.delete(container);
+      });
 
       /** Parse a displayed money string (e.g. "$200.00") into cents. */
       function parseMoneyTextToCents(text) {
@@ -121,6 +136,44 @@
       }
 
       // Store bundle tier data for price recalculation
+      function discountValue(option, type, quantity, priceElement, originalPriceElement) {
+        const attribute = { percentage: 'data-discount-value', flat: 'data-flat-cents', specificPrice: 'data-specific-price-cents' }[type];
+        if (!attribute) return null;
+        const configured = numberAttr(option, attribute);
+        if (configured !== null) return configured; // Zero is a valid configured amount.
+        if (legacyRules.has(option)) return legacyRules.get(option);
+
+        // Old markup has no numeric rule. Recover it once from the original
+        // server-rendered savings, before a variant change rewrites those values.
+        const base = currentVariantPrice * quantity;
+        let savings = numberAttr(option.querySelector('.bundle-option-savings'), 'data-save-cents');
+        if (savings === null && originalPriceElement && /\d/.test(priceElement.textContent)) {
+          savings = Math.max(0, base - parseMoneyTextToCents(priceElement.textContent));
+        }
+        let value = null;
+        if (base > 0 && savings !== null) {
+          if (type === 'percentage') value = 100 * savings / base;
+          if (type === 'flat') value = savings;
+          if (type === 'specificPrice') value = Math.max(0, base - savings);
+        }
+        // Badge-only markup used to support explicit percentages and currency
+        // amounts. If rendered savings exist, a badge must agree with them.
+        // This recovers exact rates lost to rounding and amounts lost to caps.
+        const text = option.querySelector('.bundle-option-discount')?.textContent || '';
+        const pattern = type === 'percentage' ? /(\d+(?:[.,]\d+)?)\s*%/
+          : type === 'flat' ? /\bflat\s*[$€£]?\s*(\d+(?:[.,]\d+)?)/i
+          : /^(?:\s*[$€£]\s*)?(\d+(?:[.,]\d+)?)\s*$/;
+        const match = text.match(pattern);
+        if (match) {
+          const amount = Number(match[1].replace(',', '.')) * (type === 'percentage' ? 1 : 100);
+          const implied = type === 'percentage' ? base * amount / 100
+            : type === 'flat' ? Math.min(base, amount) : Math.max(0, base - amount);
+          if (savings === null || Math.abs(implied - savings) < 1) value = amount;
+        }
+        legacyRules.set(option, value);
+        return value;
+      }
+
       const bundleTiers = [];
       const bundleOptions = container.querySelectorAll(".bundle-option[data-quantity]");
       if (bundleOptions.length === 0) {
@@ -136,6 +189,7 @@
         // Buy 1 / standard often has no strikethrough original — still track the tier.
         if (priceElement) {
           bundleTiers.push({
+            value: discountValue(option, discountType, quantity, priceElement, originalPriceElement),
             quantity: quantity,
             discountType: discountType,
             buyX: buyX,
@@ -168,37 +222,25 @@
           originalTotal = variantPrice * tierQty;
           discountedTotal = originalTotal;
           
-          // Get discount info from the tier option
-          const discountBadge = tier.option.querySelector(".bundle-option-discount");
-          if (discountBadge) {
-            const badgeText = discountBadge.textContent.trim();
-            
-            // Try to parse percentage discount
-            const percentageMatch = badgeText.match(/(\d+)%\s*OFF/i);
-            if (percentageMatch) {
-              const discountPercent = parseFloat(percentageMatch[1]);
-              discountedTotal = originalTotal * (1 - discountPercent / 100);
-            } else {
-              // Try to parse flat amount
-              const flatMatch = badgeText.match(/flat\s*(\d+)/i);
-              if (flatMatch) {
-                const flatAmount = parseFloat(flatMatch[1]) * 100; // Convert to cents
-                discountedTotal = originalTotal - flatAmount;
-                if (discountedTotal < 0) discountedTotal = 0;
-              }
-            }
+          if (tier.value !== null) {
+            if (discountType === 'percentage') {
+              const discount = originalTotal * tier.value / 100;
+              // Liquid's divided_by: 100 truncates integer inputs.
+              discountedTotal -= Number.isInteger(tier.value) ? Math.floor(discount) : discount;
+            } else if (discountType === 'flat') discountedTotal -= tier.value;
+            else if (discountType === 'specificPrice') discountedTotal = Math.min(originalTotal, tier.value);
           }
         }
         
         return {
           original: originalTotal,
-          discounted: Math.round(discountedTotal)
+          discounted: Math.max(0, Math.round(discountedTotal))
         };
       }
 
       // Function to update prices based on current variant price
       function updatePricesForVariant(variantPrice) {
-        if (!variantPrice || variantPrice <= 0) return;
+        if (variantPrice == null || !Number.isFinite(Number(variantPrice)) || variantPrice < 0) return;
         
         // Use money format from container (set by Liquid | money / shop.money_format); do not maintain currency in this script
         const moneyFormat = container.getAttribute('data-money-format') || window.SHOP_MONEY_FORMAT;
@@ -217,7 +259,13 @@
                 .replace(/\{\{\s*amount_no_decimals\s*\}\}/gi, amountNoDecimals)
                 .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/gi, amount.replace('.', ','))
                 .replace(/\{\{\s*amount_with_space_separator\s*\}\}/gi, amount.replace('.', ' '));
-              if (formatted !== format) return formatted;
+              if (formatted !== format) {
+                // Money formats may contain a theme's <span class="money">.
+                // Insert formatted text, never literal markup or executable HTML.
+                return /<[^>]+>|&(?:#\d+|[a-z]+);/i.test(formatted)
+                  ? new DOMParser().parseFromString(formatted, 'text/html').body.textContent
+                  : formatted;
+              }
             }
             if (window.Shopify && window.Shopify.formatMoney) {
               return window.Shopify.formatMoney(cents);
@@ -269,8 +317,7 @@
 
       // Function to find and update quantity input
       function findAndUpdateQuantity(qty) {
-        console.log("[Bundle] Finding and updating quantity", qty);
-        selectedQuantity = qty;
+                selectedQuantity = qty;
 
         const productForm = document.querySelector(
           'form[action*="/cart/add"], form.product-form, form[data-product-form]'
@@ -394,6 +441,7 @@
       const allBundleOptions = container.querySelectorAll(".bundle-option");
       allBundleOptions.forEach(function (option) {
         const radio = option.querySelector(".bundle-quantity-radio");
+        if (!radio) return;
         const quantity = parseInt(option.getAttribute("data-quantity"));
 
         option.addEventListener("click", function (e) {
@@ -401,13 +449,13 @@
             radio.checked = true;
           }
           updateQuantity(quantity, option);
-        });
+        }, options);
 
         radio.addEventListener("change", function () {
           if (this.checked) {
             updateQuantity(quantity, option);
           }
-        });
+        }, options);
       });
 
       function updateQuantity(qty, selectedOption) {
@@ -417,10 +465,7 @@
         if (isSkipBundle) {
           selectedQuantity = 1;
           findAndUpdateQuantity(selectedQuantity);
-          console.log(
-            "[Bundle] Skip bundle selected, selectedQuantity set to null"
-          );
-        } else {
+                  } else {
           // Check if this is a BOGO tier
           const discountType = selectedOption?.getAttribute("data-discount-type") || "percentage";
           let quantityToAdd = qty;
@@ -430,8 +475,7 @@
             const buyX = parseInt(selectedOption.getAttribute("data-buy-x") || "1");
             const getYFree = parseInt(selectedOption.getAttribute("data-get-y-free") || "1");
             quantityToAdd = buyX + getYFree;
-            console.log(`[Bundle] BOGO selected: Buy ${buyX} Get ${getYFree} Free - adding ${quantityToAdd} items to cart`);
-          }
+                      }
           
           findAndUpdateQuantity(quantityToAdd);
         }
@@ -493,38 +537,21 @@
           '.tae-product-details-variant-btn'
         ];
 
-        variantSelectors.forEach((selector) => {
-          const elements = document.querySelectorAll(selector);
-          elements.forEach((element) => {
-            element.addEventListener("change", function() {
-              handleVariantChange();
-            });
-            // For variant buttons, listen to click events
-            if (selector === '.tae-product-details-variant-btn') {
-              element.addEventListener("click", function() {
-                // Small delay to ensure the button's data attributes are updated
-                setTimeout(() => handleVariantChange(), 50);
-              });
-            }
-          });
-        });
+        const selectors = variantSelectors.join(',');
+        document.addEventListener('change', e => {
+          if (e.target.matches(selectors)) handleVariantChange();
+        }, options);
+        document.addEventListener('click', e => {
+          if (e.target.closest('.tae-product-details-variant-btn')) {
+            clearTimeout(variantTimer);
+            variantTimer = setTimeout(handleVariantChange, 50);
+          }
+        }, options);
 
         // Listen for custom variant change events from product-details.js
-        document.addEventListener("variantChanged", function(e) {
-          console.log("[Bundle] Received variantChanged event", e.detail);
-          handleVariantChange(e.detail);
-        });
-
-        // Listen for other variant change events
-        document.addEventListener("variant:change", function(e) {
-          handleVariantChange(e.detail);
-        });
-
-        // Listen for bundle variant detector events
-        document.addEventListener("bundle:variant-changed", function(e) {
-          console.log("[Bundle] Received bundle:variant-changed event", e.detail);
-          handleVariantChange(e.detail);
-        });
+        for (const type of ['variantChanged', 'variant:change', 'bundle:variant-changed']) {
+          document.addEventListener(type, e => handleVariantChange(e.detail, type !== 'bundle:variant-changed'), options);
+        }
 
         // Listen for URL changes (variant parameter)
         let lastVariant = new URLSearchParams(window.location.search).get("variant");
@@ -535,20 +562,20 @@
             handleVariantChange();
           }
         });
-        urlObserver.observe(window, { childList: true, subtree: true });
+        urlObserver.observe(document, { childList: true, subtree: true });
+        controller.signal.addEventListener('abort', () => urlObserver.disconnect(), { once: true });
       }
 
       // Handle variant change
-      function handleVariantChange(variantData) {
-        console.log("[Bundle] Variant changed", variantData);
-        
+      function handleVariantChange(variantData, notify = true) {
+
         // Get current variant ID and price
         let newVariantId = null;
         let newVariantPrice = null;
 
         if (variantData) {
           newVariantId = variantData.variantId || variantData.id;
-          newVariantPrice = variantData.price || variantData.variantPrice;
+          newVariantPrice = variantData.price ?? variantData.variantPrice;
         } else {
           // Try to get from selected variant button (priority - most reliable)
           const selectedVariantButton = document.querySelector('.tae-product-details-variant-btn.is-selected, [data-variant-id].is-selected, [data-variant-id][aria-selected="true"]');
@@ -601,7 +628,8 @@
         const currentNumericId = extractVariantId(currentVariantId);
         const newNumericId = extractVariantId(newVariantId);
 
-        if (newVariantId && newNumericId !== currentNumericId) {
+        const priceKnown = newVariantPrice != null && Number.isFinite(Number(newVariantPrice)) && Number(newVariantPrice) >= 0;
+        if (newVariantId && (newNumericId !== currentNumericId || (priceKnown && Number(newVariantPrice) !== currentVariantPrice))) {
           // Update container data attributes with numeric ID (for consistency)
           container.setAttribute("data-current-variant-id", newNumericId);
           
@@ -611,22 +639,15 @@
             container.setAttribute("data-current-variant-gid", variantGid);
           }
 
-          if (newVariantPrice && newVariantPrice > 0) {
+          if (priceKnown) {
+            currentVariantPrice = Number(newVariantPrice);
             container.setAttribute("data-current-variant-price", newVariantPrice);
-            updatePricesForVariant(newVariantPrice);
-          } else {
-            console.warn("[Bundle] Could not determine variant price, prices may not update correctly");
+            updatePricesForVariant(currentVariantPrice);
           }
 
-          console.log("[Bundle] Updated variant:", { 
-            variantId: newVariantId, 
-            numericId: newNumericId,
-            price: newVariantPrice,
-            previousId: currentVariantId
-          });
 
           // Dispatch event for other components
-          window.dispatchEvent(
+          if (notify) window.dispatchEvent(
             new CustomEvent("bundle:variant-changed", {
               detail: { 
                 variantId: newNumericId, 
@@ -636,13 +657,6 @@
               },
             })
           );
-        } else if (newVariantId) {
-          console.log("[Bundle] Variant unchanged or already updated:", { 
-            newVariantId, 
-            currentVariantId,
-            newNumericId,
-            currentNumericId
-          });
         }
       }
 
@@ -654,7 +668,7 @@
         updatePricesForVariant(currentVariantPrice);
       } else {
         // DOM may still be settling; retry once shortly.
-        setTimeout(function () {
+        retry = setTimeout(function () {
           const retryPrice = resolveVariantPrice();
           if (retryPrice > 0) {
             currentVariantPrice = retryPrice;
@@ -709,7 +723,7 @@
         });
       }
       tickLimitedOffers();
-      setInterval(tickLimitedOffers, 1000);
+      if (container.querySelector(".bundle-limited-offer-badge")) timer = setInterval(tickLimitedOffers, 1000);
 
     });
   }
@@ -726,11 +740,18 @@
   }
 
   // Also initialize when new bundle containers are added dynamically
-  const bundleObserver = new MutationObserver(function () {
-    initQuantityDiscountBundles();
+  const bundleObserver = new MutationObserver(function (records) {
+    for (const [node, cleanup] of active) if (!node.isConnected) cleanup();
+    if (records.some(record => [...record.addedNodes].some(node =>
+      node.nodeType === 1 && (node.matches('.bundle-save-container') || node.querySelector('.bundle-save-container'))
+    ))) initQuantityDiscountBundles();
   });
 
-  bundleObserver.observe(document.body, {
+  document.addEventListener('shopify:section:unload', e => {
+    for (const [node, cleanup] of active) if (e.target.contains(node)) cleanup();
+  });
+  document.addEventListener('shopify:section:load', initBundles);
+  bundleObserver.observe(document, {
     childList: true,
     subtree: true,
   });

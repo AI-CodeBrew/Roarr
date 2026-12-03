@@ -19,18 +19,11 @@
     assign point_3_heading = s.row3_title
     assign point_3_desc = s.row3_body
   endif
-  assign image_content = blank
-  if product.metafields.roarr.problem_solving_image
-    assign image_meta = product.metafields.roarr.problem_solving_image
-    assign image_content = image_meta.value | default: image_meta
-  endif
-  if s.image != blank
-    assign image_content = s.image
-  endif
+  assign image_meta = product.metafields.roarr.problem_solving_image
+  assign image_content = s.image | default: image_meta.value | default: image_meta
 -%}
 
-{%- assign render_flag = shop.metafields.app.block_control.value -%}
-{%- if render_flag == true -%}
+
 <link rel="stylesheet" href="{{ 'typography.css' | asset_url }}" media="all">
 <link rel="stylesheet" href="{{ 'impact-stat.css' | asset_url }}" media="all">
 
@@ -38,7 +31,7 @@
   id="impact-{{ block.id }}" 
   class="impact app_blocks_class" 
   aria-label="Impact metrics"
-  style="display: none; --impact-primary-color: {{ color_schema }};"
+  {{ block.shopify_attributes }} style="--impact-primary-color: {{ color_schema }};"
 >
     {% if heading_content != blank %}
       <div class="impact__heading-wrapper">
@@ -46,8 +39,7 @@
       </div>
     {% endif %}
     <div class="impact__inner">
-    <div class="impact__grid{% if image_content == blank and request.design_mode == false %} impact__grid--no-media{% endif %}">
-      {%- if image_content != blank or request.design_mode -%}
+    <div class="impact__grid">
       <div class="impact__left">
         <div class="impact__media">
           {% if image_content != blank %}
@@ -67,7 +59,6 @@
           {% endif %}
         </div>
       </div>
-      {%- endif -%}
 
       <!-- Right: up to 3 rows -->
 <div class="impact__right" role="list">
@@ -117,7 +108,7 @@
 </div>
 
 <script src="{{ 'impact-stat.js' | asset_url }}" defer></script>
-{%- endif -%}
+
 
 {% schema %}
 {

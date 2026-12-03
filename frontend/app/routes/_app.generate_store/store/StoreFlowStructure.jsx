@@ -1,3 +1,4 @@
+import { awaitPublishHandoff } from "../../../lib/publishHandoff.js";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { getStoreThemeName } from "../../../lib/themeNames.js";
@@ -632,7 +633,6 @@ export default function StoreFlowStructure({
   const [storeGenerationError, setStoreGenerationError] = useState(null);
   const [isPublishingStore, setIsPublishingStore] = useState(false);
   const [publishStoreError, setPublishStoreError] = useState(null);
-  const [publishStoreSucceeded, setPublishStoreSucceeded] = useState(false);
   /** Backend blocks multi-store generation and all publish until a credit pack is purchased. */
   const [purchaseRequiredSurface, setPurchaseRequiredSurface] = useState(null);
   /** When true, step 2 shows {@link StorePublishStep} instead of the template preview editor. */
@@ -1105,20 +1105,14 @@ export default function StoreFlowStructure({
     storeGenerationData,
   ]);
 
-  /** After publish-store, page is live; Save should hit /api/update-publish-store instead of update-generated-content. */
+  /** Prepared stores save metafields, without implying the merchant has saved their layout. */
   const storePagePublished = useMemo(() => {
-    return Boolean(currentStorePage?.published) || publishStoreSucceeded;
-  }, [currentStorePage, publishStoreSucceeded]);
+    return Boolean(currentStorePage?.published || currentStorePage?.delivery_prepared_at);
+  }, [currentStorePage]);
 
   /** Theme editor in Shopify Admin (live theme from generated page record). Shop slug: page.user_id matches shop id (same as ?shop= slug). */
   const shopifyThemeEditorUrl = useMemo(() => {
     if (!storePagePublished) return "";
-    const themeId =
-      currentStorePage?.theme_id ??
-      currentStorePage?.themeId ??
-      storeGenerationData?.theme_id ??
-      storeGenerationData?.themeId ??
-      null;
     const shopIdRaw =
       currentStorePage?.user_id ??
       currentStorePage?.userId ??
@@ -1127,9 +1121,9 @@ export default function StoreFlowStructure({
     const slug = myshopifyDomainToAdminStoreSlug(
       shopIdRaw != null && shopIdRaw !== "" ? String(shopIdRaw) : "",
     );
-    if (!slug || themeId == null || String(themeId).trim() === "") return "";
-    return `https://admin.shopify.com/store/${slug}/themes/${themeId}/editor`;
-  }, [storePagePublished, currentStorePage, storeGenerationData, shopFromUrl]);
+    if (!slug) return "";
+    return `https://admin.shopify.com/store/${slug}/themes/current/editor`;
+  }, [storePagePublished, currentStorePage, shopFromUrl]);
 
   const currentPreviewView = selectedMoreView || primaryViews[activePreviewTabIndex] || "Home";
 
@@ -1855,67 +1849,6 @@ export default function StoreFlowStructure({
     }
   }, [shopify, posthog, isOnboarding]);
 
-  const pollStorePublishStatus = useCallback(async (pageId) => {
-    if (!pageId) {
-      return {
-        success: false,
-        error:
-          "Missing page or generation data. Save your template preview or run generation again.",
-      };
-    }
-    const pollIntervalMs = 5000;
-    const maxWaitMs = 15 * 60 * 1000;
-    const startedAt = Date.now();
-
-    while (true) {
-      let statusRes = null;
-      let statusData = null;
-      try {
-        statusRes = await shopifyAuthenticatedFetch(
-          shopify,
-          `/api/generation-status/${pageId}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          },
-        );
-        statusData = await statusRes.json().catch(() => null);
-      } catch {
-        statusRes = null;
-      }
-
-      const publishStatus = String(statusData?.publish_status || "").toLowerCase();
-      const published =
-        statusData?.published === true ||
-        statusData?.published === "true" ||
-        statusData?.published === 1;
-
-      if (statusRes?.ok) {
-        if (publishStatus === "in_progress") {
-          // Keep waiting even if a previous publish left published=true.
-        } else if (publishStatus === "completed" || published) {
-          return { success: true, data: statusData };
-        } else if (publishStatus === "failed") {
-          return {
-            success: false,
-            error: statusData?.publish_error || "Failed to publish store",
-          };
-        }
-      }
-
-      if (Date.now() - startedAt > maxWaitMs) {
-        return {
-          success: false,
-          error: "Still publishing — refresh in a minute.",
-        };
-      }
-
-      await new Promise((r) => setTimeout(r, pollIntervalMs));
-    }
-  }, [shopify]);
-
   /** Resume / edit from hub: `/entire-store?pageId=…&entireStore=1` (embedded query params preserved). */
   useEffect(() => {
     if (hydratedStorePageFromUrlRef.current || !pageIdFromUrl || !Array.isArray(pagesFromContext) || pagesFromContext.length === 0) {
@@ -2319,7 +2252,7 @@ export default function StoreFlowStructure({
           /* ignore */
         }
         if (response.ok && data.success !== false) {
-          shopify?.toast?.show("Saved updates successfully", { duration: 3000 });
+          shopify?.toast?.show("Saved content. Review the layout in the theme editor.", { duration: 3000 });
           if (storePagePublished) {
             void refreshPages?.();
           }
@@ -2443,7 +2376,6 @@ export default function StoreFlowStructure({
     setStoreGenerationStatus("in_progress");
     setStoreGenerationData(null);
     setStoreGenerationError(null);
-    setPublishStoreSucceeded(false);
     setPublishStoreError(null);
     setIsGeneratingStore(true);
     setCurrentStoreGenerationStep(0);
@@ -2711,70 +2643,50 @@ export default function StoreFlowStructure({
       }
 
       setPublishStoreError(null);
-      setPublishStoreSucceeded(false);
       setIsPublishingStore(true);
       try {
-        try {
-          const response = await shopifyAuthenticatedFetch(shopify, "/api/publish-store", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              mode: storeType === "single" ? "single_product" : "multi_product",
-              page_id: pageIdForPublish,
-              generation_data: generationDataForPublish,
-              stylePreferences: {
-                dynamicColor,
-                headingFont: headingFontForBackend,
-                bodyFont: bodyFontForBackend,
-              },
+        const response = await shopifyAuthenticatedFetch(shopify, "/api/publish-store", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            mode: storeType === "single" ? "single_product" : "multi_product",
+            page_id: pageIdForPublish,
+            generation_data: generationDataForPublish,
+            stylePreferences: {
               dynamicColor,
               headingFont: headingFontForBackend,
               bodyFont: bodyFontForBackend,
-            }),
-          });
-          const data = await response.json().catch(() => ({}));
-          const code = data?.code;
-          if (code === "purchase_required" || response.status === 402) {
-            const message = data?.error || "Failed to publish store";
-            setPurchaseRequiredSurface("publish");
-            if (posthog && posthog.__loaded) {
-              posthog.capture("purchase_required_modal_shown", {
-                surface: "store_publish",
-                is_onboarding: Boolean(isOnboarding),
-                market_type: normalizeMarketType(marketType),
-              });
-            }
-            return { success: false, error: message, code: "purchase_required" };
+            },
+            dynamicColor,
+            headingFont: headingFontForBackend,
+            bodyFont: bodyFontForBackend,
+          }),
+        });
+        const data = await response.clone().json().catch(() => ({}));
+        const code = data?.code;
+        if (code === "purchase_required" || response.status === 402) {
+          const message = data?.error || "Failed to publish store";
+          setPurchaseRequiredSurface("publish");
+          if (posthog && posthog.__loaded) {
+            posthog.capture("purchase_required_modal_shown", {
+              surface: "store_publish",
+              is_onboarding: Boolean(isOnboarding),
+              market_type: normalizeMarketType(marketType),
+            });
           }
-          if (
-            !response.ok &&
-            response.status !== 202 &&
-            !data?.started &&
-            response.status >= 400 &&
-            response.status < 500
-          ) {
-            const message = data?.error || "Failed to publish store";
-            setPublishStoreError(message);
-            shopify?.toast?.show(message, { isError: true, duration: 5000 });
-            return { success: false, error: message, code };
-          }
-        } catch {
-          // Proxy/App Bridge timeout: Python may still be publishing — poll status.
+          return { success: false, error: message, code: "purchase_required" };
         }
-
-        const outcome = await pollStorePublishStatus(pageIdForPublish);
-        if (!outcome?.success) {
-          const message = outcome?.error || "Failed to publish store";
-          setPublishStoreError(message);
-          shopify?.toast?.show(message, { isError: true, duration: 5000 });
-          return { success: false, error: message };
-        }
-        setPublishStoreSucceeded(true);
-        shopify?.toast?.show("Store published successfully", { duration: 4000 });
+        const status = await awaitPublishHandoff(response, () => shopifyAuthenticatedFetch(
+          shopify, `/api/generation-status/${pageIdForPublish}`, { method: "GET" },
+        ));
         void refreshPages?.();
-        return { success: true, data: outcome.data };
+        return { success: true, data: status };
+      } catch (error) {
+        const message = error?.message || "Store content preparation failed";
+        setPublishStoreError(message);
+        return { success: false, error: message };
       } finally {
         setIsPublishingStore(false);
       }
@@ -2791,7 +2703,6 @@ export default function StoreFlowStructure({
       isOnboarding,
       refreshPages,
       handleStoreStylePreferencesChange,
-      pollStorePublishStatus,
     ],
   );
 

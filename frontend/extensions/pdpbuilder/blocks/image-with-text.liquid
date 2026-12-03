@@ -1,8 +1,4 @@
 {%- liquid
-  unless shop.metafields.app.block_control.value
-    break
-  endunless
-
   assign s = block.settings
   assign m = product.metafields.roarr
   assign color_schema = m.color_schema.value | default: m.color_schema | default: '#A34E4E'
@@ -50,15 +46,8 @@
 <link rel="stylesheet" href="{{ 'typography.css' | asset_url }}" media="all">
 <link rel="stylesheet" href="{{ 'image-with-text.css' | asset_url }}" media="all">
 
-{%- liquid
-  assign show_img = true
-  if img == blank
-    unless request.design_mode
-      assign show_img = false
-    endunless
-  endif
--%}
-<div class="tae-two-panel tae-two-panel-{{ block.id | replace: '_', '-' | downcase }} {% if s.image_position == 'right' %}tae-two-panel--image-right{% endif %}{% unless show_img %} tae-two-panel--no-image{% endunless %} app_blocks_class" style="--image-with-text-bg-color: {{ panel_color }}; --image-with-text-radius: {{ s.container_radius | default: 0 }}px; --image-with-text-padding: {{ s.container_padding | default: 0 }}px; display: none;">
+{%- assign show_img = true -%}
+<div class="tae-two-panel tae-two-panel-{{ block.id | replace: '_', '-' | downcase }} {% if s.image_position == 'right' %}tae-two-panel--image-right{% endif %}{% unless show_img %} tae-two-panel--no-image{% endunless %} app_blocks_class" style="--image-with-text-bg-color: {{ panel_color }}; --image-with-text-radius: {{ s.container_radius | default: 0 }}px; --image-with-text-padding: {{ s.container_padding | default: 0 }}px" id="roarr-{{ block.id }}" {{ block.shopify_attributes }}>
   <div class="tae-two-panel-container">
     {%- if show_img -%}
     <div class="tae-two-panel-left">

@@ -21,9 +21,7 @@ import { CreditWalletWidget } from "../../../components/CreditWalletWidget.jsx";
 
 const ENTIRE_STORE_PUBLISH_STEPS = [
   "Preparing Data",
-  "Configuring Theme File",
-  "Uploading Sections",
-  "Uploading Templates",
+  "Preparing store content",
   "Generating Editor URL",
   "Finalizing",
 ];
@@ -137,7 +135,7 @@ export default function StorePublishStep({
 
   const heading =
     publishResult
-      ? "Pushed to Shopify Successfully!"
+      ? "Finish in the theme editor"
       : isPublishing || (autoStart && !publishError && !publishResult)
         ? "Publishing to Shopify…"
         : "Publish to Shopify";
@@ -196,25 +194,25 @@ export default function StorePublishStep({
           }
         >
           <PublishProgressView
-            title={publishResult ? "Pushed to Shopify" : "Publish to Shopify"}
+            title={publishResult ? "Store content prepared" : "Publish to Shopify"}
             description={
               publishResult
-                ? "Your store experience has been pushed to Shopify. You can review it in your Online Store theme."
+                ? "Your generated content is saved. The homepage layout has not been installed."
                 : isPublishing
-                  ? "We’re pushing your generated store to Shopify. This may take a moment."
-                  : "Click Push to publish your home page, sections, and theme settings to the selected theme."
+                  ? "Saving your store and featured product content to Shopify."
+                  : "Prepare the store content, then arrange sections in your Shopify theme editor."
             }
             hint={pushDisabled && pushDisabledHint ? pushDisabledHint : null}
             steps={ENTIRE_STORE_PUBLISH_STEPS}
             statusForIndex={statusForIndex}
             isPublishing={isPublishing}
             isDone={Boolean(publishResult)}
-            successMessage="Your store templates and home content are now on the selected theme."
+            successMessage="Use your generated preview as a guide to arrange homepage sections, choose fonts and colors, then save."
             successLink={previewUrl ? { url: previewUrl, label: "Open theme editor" } : null}
             infoTitle="What happens after Push"
             infoItems={[
-              "Home page sections and generated content are written to your theme",
-              "Styles (colors and fonts) are applied via theme settings where supported",
+              "Generated content is saved to Shopify metafields, without changing your theme files.",
+              "Existing Roarr sections can read these metafields. New homepage layouts and global styles must be set up manually.",
               "You can refine the result anytime in the Shopify theme editor",
             ]}
             error={publishError}

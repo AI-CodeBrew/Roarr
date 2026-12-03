@@ -1,9 +1,5 @@
 {%- liquid
   assign bs = block.settings
-  unless shop.metafields.app.block_control.value
-    break
-  endunless
-
   assign m = product.metafields.roarr
   assign c_schema = m.color_schema.value | default: m.color_schema | default: '#A34E4E'
   assign us_col_bg = bs.us_column_bg | default: '#fafafa'
@@ -33,9 +29,9 @@
   class="cft cft-table-{{ bs.table_position | default: 'right' }} cft-borders-{{ bs.table_borders | default: 'full' }} cft-text-{{ bs.text_align | default: 'center' }} {{ mark_class }} app_blocks_class"
   aria-label="Comparison table"
   {{ block.shopify_attributes }}
-  style="display: none; --cft-us-col-bg: {{ us_col_bg }}; --cft-table-border: {{ bs.table_border_color | default: '#e5e5e5' }}; --cft-btn-radius: {{ bs.shop_button_radius | default: 8 }}px; --cft-btn-bg: {{ c_schema }}; {% if bs.us_column_text != blank %}--cft-us-col-color: {{ bs.us_column_text }};{% endif %}"
+  style="--cft-us-col-bg: {{ us_col_bg }}; --cft-table-border: {{ bs.table_border_color | default: '#e5e5e5' }}; --cft-btn-radius: {{ bs.shop_button_radius | default: 8 }}px; --cft-btn-bg: {{ c_schema }}; {% if bs.us_column_text != blank %}--cft-us-col-color: {{ bs.us_column_text }};{% endif %}"
 >
-  <div class="cft__inner app_blocks_class" style="display:none">
+  <div class="cft__inner app_blocks_class" >
     <div class="cft__grid">
       <div class="cft__left">
         {% if heading_text != blank %}

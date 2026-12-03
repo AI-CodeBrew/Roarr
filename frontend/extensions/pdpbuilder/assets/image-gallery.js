@@ -1,15 +1,29 @@
 (function() {
   'use strict';
 
-  function initImageGallery() {
-    const carousels = document.querySelectorAll('[data-carousel]');
-    
+  if (window.__roarrImageGallery) return;
+  window.__roarrImageGallery = true;
+  const selector = '.tae-image-gallery [data-carousel]';
+  const instances = new WeakMap();
+
+  function initImageGallery(root) {
+    const carousels = root.matches?.(selector) ? [root] : root.querySelectorAll(selector);
     carousels.forEach(carousel => {
+      if (instances.has(carousel)) return;
       const track = carousel.querySelector('[data-track]');
+      if (!track) return;
       const slides = track.querySelectorAll('.tae-image-gallery-slide');
       const dotsContainer = carousel.querySelector('[data-dots]');
       
       if (slides.length === 0) return;
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      let resizeTimeout;
+      instances.set(carousel, () => {
+        controller.abort();
+        clearTimeout(resizeTimeout);
+        instances.delete(carousel);
+      });
       
       let currentIndex = 0;
       let slidesToShow = getSlidesToShow();
@@ -61,7 +75,6 @@
           if (i === 0) dot.classList.add('is-active');
           dot.setAttribute('data-index', i);
           dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
-          dot.addEventListener('click', () => goToSlide(i));
           dotsContainer.appendChild(dot);
         }
       }
@@ -93,14 +106,19 @@
         track.style.transform = `translateX(${translateX}%)`;
         
         // Update dots active state
+        if (!dotsContainer) return;
         const dots = dotsContainer.querySelectorAll('.tae-image-gallery-dot');
         dots.forEach((dot, index) => {
           dot.classList.toggle('is-active', index === currentIndex);
         });
       }
       
+      dotsContainer?.addEventListener('click', event => {
+        const dot = event.target.closest('button[data-index]');
+        if (dot) goToSlide(Number(dot.dataset.index));
+      }, options);
+
       // Handle window resize
-      let resizeTimeout;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(() => {
@@ -114,7 +132,7 @@
           
           updateCarousel();
         }, 250);
-      });
+      }, options);
       
       // Touch/swipe support for mobile
       let startX = 0;
@@ -123,10 +141,10 @@
       
       track.addEventListener('touchstart', (e) => {
         if (slidesToShow >= slides.length) return;
-        startX = e.touches[0].clientX;
+        startX = currentX = e.touches[0].clientX;
         isDragging = true;
         track.style.transition = 'none';
-      });
+      }, options);
       
       track.addEventListener('touchmove', (e) => {
         if (!isDragging) return;
@@ -137,7 +155,7 @@
         const baseTranslate = -(currentIndex * slideWidthPercent);
         const translatePercent = baseTranslate - (diff / slideWidth * 100);
         track.style.transform = `translateX(${translatePercent}%)`;
-      });
+      }, options);
       
       track.addEventListener('touchend', () => {
         if (!isDragging) return;
@@ -157,18 +175,42 @@
         }
         
         updateCarousel();
-      });
+      }, options);
       
       // Initialize
       updateCarousel();
     });
   }
   
-  // Initialize when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initImageGallery);
-  } else {
-    initImageGallery();
+  function unload(root) {
+    // Detached subtrees may no longer match their original ancestor selector.
+    if (root.nodeType !== 1) return;
+    instances.get(root)?.();
+    root.querySelectorAll('[data-carousel]').forEach(node => instances.get(node)?.());
   }
+  document.addEventListener('shopify:section:unload', e => unload(e.target));
+  for (const event of ['shopify:section:load', 'shopify:block:select']) {
+    document.addEventListener(event, e => initImageGallery(e.target));
+  }
+  const parts = '[data-track], [data-prev], [data-next], [data-dots], .tae-image-gallery-slide';
+  const observer = new MutationObserver(records => {
+    const changed = new Set();
+    for (const record of records) {
+      const carousel = record.target.closest?.(selector);
+      if (carousel?.isConnected && [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.nodeType === 1 && (node.matches(parts) || node.querySelector(parts))
+      )) changed.add(carousel);
+      record.removedNodes.forEach(node => { if (!node.isConnected) unload(node); });
+      record.addedNodes.forEach(node => {
+        if (node.nodeType !== 1 || !node.isConnected) return;
+        initImageGallery(node.closest(selector) || node);
+      });
+    }
+    for (const carousel of changed) {
+      instances.get(carousel)?.();
+      initImageGallery(carousel);
+    }
+  });
+  observer.observe(document, { childList: true, subtree: true });
+  initImageGallery(document);
 })();
-

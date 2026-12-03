@@ -2,8 +2,7 @@ import { useLoaderData, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
 import { CreditWalletWidget } from "../components/CreditWalletWidget";
-
-const APP_EMBED_BLOCK_NAME = "app-embed";
+import { themeEditorUrl } from "../lib/adminThemeEditor";
 
 export const loader = async ({ request }) => {
   const { admin, session } = await authenticate.admin(request);
@@ -22,6 +21,9 @@ export const loader = async ({ request }) => {
     `);
 
     const themeData = await themeResponse.json();
+    if (!themeResponse.ok || themeData?.errors?.length || !Array.isArray(themeData?.data?.themes?.nodes)) {
+      throw new Error("Could not verify the live theme");
+    }
     const mainTheme = themeData?.data?.themes?.nodes?.[0] ?? null;
 
     if (mainTheme?.id) {
@@ -32,7 +34,6 @@ export const loader = async ({ request }) => {
     return { 
       themeId: null, 
       shop: session.shop, 
-      appEmbedBlockName: APP_EMBED_BLOCK_NAME,
       error: "FETCH_ERROR" 
     };
   }
@@ -41,7 +42,6 @@ export const loader = async ({ request }) => {
     return { 
       themeId: null, 
       shop: session.shop, 
-      appEmbedBlockName: APP_EMBED_BLOCK_NAME,
       error: "NO_THEME" 
     };
   }
@@ -50,7 +50,6 @@ export const loader = async ({ request }) => {
     themeId: mainThemeId, 
     shop: session.shop, 
     shopifyClientId: process.env.SHOPIFY_API_KEY || "",
-    appEmbedBlockName: APP_EMBED_BLOCK_NAME,
     error: null 
   };
 };
@@ -61,18 +60,8 @@ export function shouldRevalidate() {
 }
 
 export default function AddToThemePage() {
-  const { themeId, shop, shopifyClientId, appEmbedBlockName, error } = useLoaderData();
-
-  // Deep link: myshopify host + themes/current (per Shopify app embed docs); optional activateAppId.
-  let deepLink = null;
-
-  if (!error && themeId && shop) {
-    const params = new URLSearchParams({ context: "apps", template: "product" });
-    if (shopifyClientId) {
-      params.set("activateAppId", `${shopifyClientId}/${appEmbedBlockName}`);
-    }
-    deepLink = `https://${shop}/admin/themes/current/editor?${params.toString()}`;
-  }
+  const { themeId, shop, shopifyClientId, error } = useLoaderData();
+  const deepLink = !error && themeId ? themeEditorUrl(shop, shopifyClientId, { embed: true }) : null;
 
   return (
     <s-page heading="Add Roarr Blocks to Your Theme" inlineSize="large">
@@ -89,7 +78,7 @@ export default function AddToThemePage() {
                 <s-text>
                   {error === "NO_THEME"
                     ? "No published theme found. Please publish a theme first."
-                    : "Error fetching theme data. Check server logs."}
+                    : "Could not check your live theme. Reload this page to try again."}
                 </s-text>
               </s-banner>
             )}
@@ -120,14 +109,14 @@ export default function AddToThemePage() {
                       </s-list-item>
                       <s-list-item>
                         <s-text variant="bodySm">
-                          The Roarr app embed should already be on; if not, enable it in App embeds, then save
+                          In App embeds, turn on Roarr Theme Extension and save your changes.
                         </s-text>
                       </s-list-item>
                       <s-list-item>
                         <s-text variant="bodySm">For Product Details: Disable or hide your store's current product description blocks, then add the "Product details" block from app blocks</s-text>
                       </s-list-item>
                       <s-list-item>
-                        <s-text variant="bodySm">For Delivery Estimator: This block generally comes after the product description section</s-text>
+                        <s-text variant="bodySm">For Delivery Estimator: Add the block after the product description, then save the template.</s-text>
                       </s-list-item>
                     </s-unordered-list>
                   </s-stack>

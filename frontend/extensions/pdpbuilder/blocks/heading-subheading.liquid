@@ -13,10 +13,10 @@
     assign subheading_content = s.subheading
   endif
 -%}
-{%- if shop.metafields.app.block_control.value -%}
+
 <link rel="stylesheet" href="{{ 'typography.css' | asset_url }}" media="all">
 <link rel="stylesheet" href="{{ 'heading-subheading.css' | asset_url }}" media="all">
-<div id="hl-{{ block.id }}" class="hl-root app_blocks_class" style="--bg-section:{{ color }};--bg-card:#fff;--border-color:#f0f0f0;--text-main:#111;--text-sub:#555;--highlights-wrapper-radius:{{ s.highlights_border_radius | default: 24 }}px;--marquee-speed:{{ s.marquee_speed | default: 20 }}s;display:none;">
+<div id="hl-{{ block.id }}" class="hl-root app_blocks_class" style="--bg-section:{{ color }};--bg-card:#fff;--border-color:#f0f0f0;--text-main:#111;--text-sub:#555;--highlights-wrapper-radius:{{ s.highlights_border_radius | default: 24 }}px;--marquee-speed:{{ s.marquee_speed | default: 20 }}s" {{ block.shopify_attributes }}>
   {%- if s.show_heading_subheading -%}
     <div class="tae-heading-subheading">
       {%- if heading_content != blank -%}<h2 class="tae-heading-subheading-heading tae-text-h2" style="color:{{ color }};">{{ heading_content }}</h2>{%- endif -%}
@@ -38,6 +38,6 @@
     </div></div>
   {%- endif -%}
 </div>
-{%- endif -%}
 
-{% schema %} { "name": "Heading Subheading", "target": "section", "settings": [ { "type": "checkbox", "id": "use_metafields", "label": "Use Roarr metafields", "default": true, "info": "When enabled, content will be pulled from product metafields created by Roarr. When disabled, you can manually enter text." }, { "type": "checkbox", "id": "show_heading_subheading", "label": "Show heading + subheading", "default": true }, { "type": "text", "id": "heading", "label": "Heading", "default": "Loved by thousands" }, { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Discover why people trust our products." }, { "type": "checkbox", "id": "show_highlights", "label": "Show highlights", "default": false }, { "type": "header", "content": "Marquee Settings" }, { "type": "range", "id": "marquee_speed", "min": 10, "max": 60, "step": 1, "default": 20, "unit": "s", "label": "Speed" }, { "type": "range", "id": "highlights_border_radius", "label": "Radius", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 24 }, { "type": "header", "content": "Header Content" }, { "type": "text", "id": "heading_start", "label": "Heading Main", "default": "Harness nature's power with our" }, { "type": "text", "id": "heading_italic", "label": "Heading Italic", "default": "skincare." } ] } {% endschema %}
+
+{% schema %} {"name":"Heading Subheading","target":"section","settings":[{"type":"checkbox","id":"use_metafields","label":"Use Roarr metafields","default":true,"info":"When enabled, content will be pulled from product metafields created by Roarr. When disabled, you can manually enter text."},{"type":"checkbox","id":"show_heading_subheading","label":"Show heading + subheading","default":true},{"type":"text","id":"heading","label":"Heading","default":"Loved by thousands"},{"type":"textarea","id":"subheading","label":"Subheading","default":"Discover why people trust our products."},{"type":"checkbox","id":"show_highlights","label":"Show highlights","default":false},{"type":"header","content":"Marquee Settings"},{"type":"range","id":"marquee_speed","min":10,"max":60,"step":1,"default":20,"unit":"s","label":"Speed"},{"type":"range","id":"highlights_border_radius","label":"Radius","min":0,"max":40,"step":1,"unit":"px","default":24},{"type":"header","content":"Header Content"},{"type":"text","id":"heading_start","label":"Heading Main","default":"Harness nature's power with our"},{"type":"text","id":"heading_italic","label":"Heading Italic","default":"skincare."}]} {% endschema %}

@@ -37,7 +37,7 @@ function PublishIllustration({ isPublishing, isDone }) {
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_16px_36px_-12px_rgba(5,150,105,0.65)]">
           <Check size={46} className="text-white" strokeWidth={3} />
         </span>
-        <p className="m-0 text-base font-semibold text-slate-900">Published!</p>
+        <p className="m-0 text-base font-semibold text-slate-900">Content ready</p>
       </div>
     );
   }
@@ -109,7 +109,7 @@ export default function PublishProgressView({
 
       <StepFrame>
         <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-          Pushing to Shopify Progress
+          Content preparation
         </p>
         <div className="mt-4 grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
           <ol className="m-0 list-none space-y-2.5 p-0">
@@ -144,7 +144,7 @@ export default function PublishProgressView({
           <div className="flex items-start gap-3 rounded-2xl bg-emerald-50 px-4 py-3 ring-1 ring-inset ring-emerald-200">
             <CircleCheck size={20} className="mt-0.5 flex-none text-emerald-600" aria-hidden />
             <div>
-              <p className="m-0 text-sm font-semibold text-emerald-900">Pushed to Shopify Successfully!</p>
+              <p className="m-0 text-sm font-semibold text-emerald-900">Ready for the theme editor</p>
               <p className="m-0 mt-0.5 text-[13px] text-emerald-800">{successMessage}</p>
             </div>
           </div>

@@ -1,4 +1,4 @@
-{%- if shop.metafields.app.block_control.value -%}
+
   {%- liquid
     assign s = block.settings
     assign m = product.metafields.roarr
@@ -72,11 +72,6 @@
       Storefront -> placeholder for one missing image; hide the image column if both are missing.
     endcomment
     assign show_img_col = true
-    if b_img == blank and a_img == blank
-      unless request.design_mode
-        assign show_img_col = false
-      endunless
-    endif
 
     comment
       Button: a custom link if set, otherwise the product page (JS scrolls to its add-to-cart form).
@@ -184,12 +179,12 @@
   {%- endcapture -%}
 
   {%- comment -%} Rendered visible on the server: no JS is needed to show the block. {%- endcomment -%}
-  <div class="tae-before-after" role="region" aria-label="{{ hd | default: 'Before and after' | escape }}" style="--before-after-primary-color:{{ clr }};">
+  <div id="roarr-{{ block.id }}" {{ block.shopify_attributes }} class="tae-before-after" role="region" aria-label="{{ hd | default: 'Before and after' | escape }}" style="--before-after-primary-color:{{ clr }};">
     <div class="ba__inner">
       <div class="ba__grid{% unless show_img_col %} ba__grid--single{% endunless %}">{%- if s.img_pos == 'left' -%}{{ col_img }}{{ col_txt }}{%- else -%}{{ col_txt }}{{ col_img }}{%- endif -%}</div>
     </div>
   </div>
-  {%- endif -%}
+
 
   {% schema %}
   {"name":"Before/After","target":"section","settings":[{"type":"checkbox","id":"use_metafields","label":"Use Roarr metafields","default":true},{"type":"select","id":"img_pos","label":"Image Position","default":"right","options":[{"value":"left","label":"Left"},{"value":"right","label":"Right"}]},{"type":"text","id":"heading","label":"Heading","default":"Results"},{"type":"text","id":"subheading","label":"Subheading","default":"See the difference yourself"},{"type":"header","content":"Bullet Styling"},{"type":"select","id":"bullet_style","label":"Icon Symbol","default":"check","options":[{"value":"check","label":"✓"},{"value":"arrow","label":"↳"},{"value":"dot","label":"⦿"}]},{"type":"select","id":"bullet_shape","label":"Icon Shape","default":"circle","options":[{"value":"none","label":"None"},{"value":"circle","label":"Circle"},{"value":"square","label":"Square"}]},{"type":"checkbox","id":"show_comparison_table","label":"Show comparison table","default":true,"info":"Replace features list with Before/After comparison table. If the table has no items, the features list is shown instead."},{"type":"header","content":"Features"},{"type":"text","id":"feat_1","label":"Feature 1","default":"Visible improvement"},{"type":"text","id":"feat_2","label":"Feature 2","default":"Fast results"},{"type":"text","id":"feat_3","label":"Feature 3","default":"Easy to use"},{"type":"text","id":"feat_4","label":"Feature 4","default":"High quality"},{"type":"header","content":"Comparison Table (Before)"},{"type":"text","id":"before_issue_1","label":"Before issue 1","default":"Dull, tired look"},{"type":"text","id":"before_issue_2","label":"Before issue 2","default":"Slow, uneven results"},{"type":"text","id":"before_issue_3","label":"Before issue 3","default":"Hard to use daily"},{"type":"header","content":"Comparison Table (After)"},{"type":"text","id":"after_benefit_1","label":"After benefit 1","default":"Visible, lasting results"},{"type":"text","id":"after_benefit_2","label":"After benefit 2","default":"Fast, consistent improvement"},{"type":"text","id":"after_benefit_3","label":"After benefit 3","default":"Easy everyday routine"},{"type":"header","content":"Button & Images"},{"type":"text","id":"button_label","label":"Button label","default":"Try it Yourself"},{"type":"url","id":"button_link","label":"Button link","info":"Leave empty to take shoppers to the product's add-to-cart form."},{"type":"range","id":"button_radius","label":"Button border radius","min":0,"max":50,"step":1,"unit":"px","default":8},{"type":"image_picker","id":"before_image","label":"Before image"},{"type":"image_picker","id":"after_image","label":"After image"}]}

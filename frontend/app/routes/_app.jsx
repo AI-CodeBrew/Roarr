@@ -32,15 +32,12 @@ export const links = () => [
 // merchant lands straight in the app. Only auth runs here; data is fetched later by the pages.
 // This loader runs once per document load (shouldRevalidate below returns false).
 export const loader = async ({ request }) => {
-  await authenticate.admin(request);
-
-  const url = new URL(request.url);
-  const shop = url.searchParams.get("shop");
+  const { session } = await authenticate.admin(request);
 
   return {
     apiKey: process.env.SHOPIFY_API_KEY || "",
     crispWebsiteId: process.env.CRISP_WEBSITE_ID || "",
-    shop,
+    shop: session.shop,
   };
 };
 

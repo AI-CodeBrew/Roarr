@@ -27,6 +27,7 @@ function applyStorePayloadToState(data, setters) {
 export function PagesProvider({ children, initialPages = [], shop, apiKey, skipInitialFetch = false }) {
   const [pages, setPages] = useState(initialPages);
   const [loading, setLoading] = useState(false);
+  const [pagesLoaded, setPagesLoaded] = useState(initialPages.length > 0);
   const [error, setError] = useState(null);
   const [hasInitialized, setHasInitialized] = useState(false);
   const [pageCountInPaymentCycle, setPageCountInPaymentCycle] = useState(0);
@@ -102,6 +103,7 @@ export function PagesProvider({ children, initialPages = [], shop, apiKey, skipI
 
         const newPages = data.data || [];
         setPages(newPages);
+        setPagesLoaded(true);
         return { data: newPages, pagination: data.pagination };
       }
 
@@ -173,6 +175,7 @@ export function PagesProvider({ children, initialPages = [], shop, apiKey, skipI
     publishedPages,
     setPages,
     loading,
+    pagesLoaded,
     error,
     fetchPages,
     refreshPages,
@@ -180,7 +183,7 @@ export function PagesProvider({ children, initialPages = [], shop, apiKey, skipI
     pageCountInPaymentCycle,
     freeProducts,
     publishedPageCountInPaymentCycle
-  }), [pages, publishedPages, loading, error, fetchPages, refreshPages, storeDetails, pageCountInPaymentCycle, publishedPageCountInPaymentCycle, freeProducts]);
+  }), [pages, publishedPages, loading, pagesLoaded, error, fetchPages, refreshPages, storeDetails, pageCountInPaymentCycle, publishedPageCountInPaymentCycle, freeProducts]);
 
   return <PagesContext.Provider value={value}>{children}</PagesContext.Provider>;
 }

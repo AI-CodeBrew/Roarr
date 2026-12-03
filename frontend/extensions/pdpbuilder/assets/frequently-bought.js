@@ -1,4 +1,6 @@
 (function() {
+  if (window.__roarrFrequentlyBought) return;
+  window.__roarrFrequentlyBought = true;
   // Use event delegation so quantity selector and add button work even when
   // the FBT block is rendered after the script runs (e.g. section rendering, tabs).
   function handleClick(e) {
@@ -23,7 +25,7 @@
 
     // Add to cart button
     const addBtn = e.target.closest('.fbt-add-btn');
-    if (!addBtn) return;
+    if (!addBtn || addBtn.disabled) return;
 
     e.preventDefault();
     const card = addBtn.closest('.fbt-card');
@@ -43,7 +45,7 @@
     if (loaderSpan) loaderSpan.style.display = 'inline';
     addBtn.disabled = true;
 
-    fetch('/cart/add.js', {
+    fetch((window.Shopify?.routes?.root || '/') + 'cart/add.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -73,8 +75,7 @@
           })
         );
       })
-      .catch(function(err) {
-        console.error('[FBT] Add to cart failed:', err);
+      .catch(function() {
         if (loaderSpan) loaderSpan.style.display = 'none';
         if (txtSpan) {
           txtSpan.textContent = 'Error';

@@ -1,5 +1,4 @@
 import { authenticate } from "../shopify.server";
-import { seedDefaultBundleIfNeeded } from "./_app.bundles/seedDefaultBundle.server";
 
 // Python backend API URL - set this in your environment variables
 const PYTHON_API_URL = process.env.PYTHON_API_URL || "http://localhost:8000";
@@ -11,7 +10,7 @@ const PYTHON_API_URL = process.env.PYTHON_API_URL || "http://localhost:8000";
  * Sends: productId, category, magicResponse, selectedColor
  */
 export async function action({ request }) {
-  const { admin, session } = await authenticate.admin(request);
+  const { session } = await authenticate.admin(request);
 
   try {
     if (request.method !== "POST") {
@@ -24,20 +23,6 @@ export async function action({ request }) {
     const body = await request.json();
     const { productId, category, magicResponse, selectedColor, pageId, selectedTemplate } =
       body || {};
-
-    // Sent by the client once a background publish has completed.
-    if (body?.intent === "seed_bundle") {
-      const authHeader = request.headers.get("authorization");
-      await seedDefaultBundleIfNeeded(admin, {
-        scope: "products",
-        productIds: [productId],
-        shopifyJwtToken: authHeader?.replace("Bearer ", "") || null,
-      }).catch((e) => console.error("[SeedDefaultBundle] failed:", e?.message));
-      return new Response(JSON.stringify({ success: true }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
 
     if (!magicResponse) {
       return new Response(
@@ -103,26 +88,12 @@ export async function action({ request }) {
           error: data?.error || `Python API error: ${pythonRes.statusText}`,
           details: process.env.NODE_ENV === "development" ? data : undefined,
         }),
-        { status: 502, headers: { "Content-Type": "application/json" } }
+        { status: pythonRes.status, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    // 202: Python publishes in the background; the client seeds the bundle when it finishes.
-    if (pythonRes.status !== 202) {
-      // Only this product gets the premium template, so scope the default to it —
-      // otherwise the cart discount would fire on pages with no bundle UI.
-      void seedDefaultBundleIfNeeded(admin, {
-        scope: "products",
-        productIds: [productId],
-        shopifyJwtToken,
-      }).catch((e) => console.error("[SeedDefaultBundle] failed:", e?.message));
-    }
-
     return new Response(
-      JSON.stringify({
-        success: true,
-        ...data,
-      }),
+      JSON.stringify(data),
       { status: pythonRes.status, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {

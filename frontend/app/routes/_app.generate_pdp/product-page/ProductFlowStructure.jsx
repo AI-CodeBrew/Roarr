@@ -942,7 +942,8 @@ export default function ProductFlowStructure({
     templateSelectionRef.current = template;
     setSelectedTemplate(template);
     setPageId(page.PK);
-    setIsPublished(page.published);
+    // Both live legacy pages and prepared block content can be edited in Shopify.
+    setIsPublished(Boolean(page.published || page.delivery_prepared_at));
 
     const loadProductFromPage = () => {
       if (!productId) return;
