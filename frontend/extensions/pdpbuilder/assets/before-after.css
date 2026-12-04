@@ -5,6 +5,15 @@
   background: transparent;
   color: #111111;
   padding: 20px;
+  box-sizing: border-box;
+  /* Lay out by the space the block gets, not the screen (e.g. inside the product info column) */
+  container: roarr-ba / inline-size;
+}
+
+.tae-before-after *,
+.tae-before-after *::before,
+.tae-before-after *::after {
+  box-sizing: border-box;
 }
 
 .tae-before-after .ba__inner {
@@ -358,4 +367,41 @@
 /* Comparison table with only one side filled in */
 .tae-before-after .ba__comparison-grid--single {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Narrow placement (product info column, sidebars): stack text above the slider */
+@container roarr-ba (max-width: 760px) {
+  .tae-before-after .ba__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tae-before-after .ba__left {
+    padding: 0 8px;
+  }
+  .tae-before-after .ba__right {
+    order: 2;
+  }
+  .tae-before-after .ba__heading,
+  .tae-before-after .ba-align,
+  .tae-before-after .ba__comparison-col-title {
+    text-align: center;
+  }
+  .tae-before-after .ba__comparison-item {
+    justify-content: center;
+  }
+  .tae-before-after .ba__btn {
+    align-self: center;
+  }
+}
+
+/* Very narrow: one column for the comparison table too */
+@container roarr-ba (max-width: 420px) {
+  .tae-before-after .ba__comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tae-before-after .ba__comparison-item {
+    justify-content: flex-start;
+  }
+  .tae-before-after .ba__comparison-col-title {
+    text-align: left;
+  }
 }
