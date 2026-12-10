@@ -165,9 +165,9 @@ export default function ProductPagePreview({ progress, isComplete }) {
               ))}
             </div>
             <p className="m-0 mt-1 text-[10px] leading-snug text-slate-600">
-              “Exactly what I was looking for. Quality is outstanding and it arrived fast.”
+              Reviews from your reviews app show here.
             </p>
-            <p className="m-0 mt-1 text-[9px] font-semibold text-slate-400">Verified buyer</p>
+            <p className="m-0 mt-1 text-[9px] font-semibold text-slate-400">Customer reviews</p>
           </Block>
         </div>
       </div>

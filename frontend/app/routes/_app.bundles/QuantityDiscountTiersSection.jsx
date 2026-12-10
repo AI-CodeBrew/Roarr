@@ -517,14 +517,14 @@ function SortableTierItem({ tier, index, expandedTiers, toggleTierExpansion, han
                   <Box minWidth="0" flex="1">
                     <TextField
                       label="Tier Badge"
-                      value={tier.mostPopularText || "Most Popular"}
+                      value={tier.mostPopularText || "Recommended"}
                       onChange={(value) => {
                         const limitedValue = value.slice(0, 20);
                         handleBulkUpdate(index, { mostPopularText: limitedValue });
                       }}
                       autoComplete="off"
                       maxLength={20}
-                      error={(tier.mostPopularText || "Most Popular").length >= 20 ? "Max limit reached (20 characters)" : undefined}
+                      error={(tier.mostPopularText || "Recommended").length >= 20 ? "Max limit reached (20 characters)" : undefined}
                     />
                   </Box>
                   <Box className="pt-8">

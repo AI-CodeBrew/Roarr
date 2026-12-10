@@ -20,7 +20,6 @@
         {%- assign avatar_key = 'customer_avatar_' | append: i -%}
         {%- if ht[review_key] != blank -%}
           <figure class="sm-rv__card">
-            <span class="sm-rv__stars" role="img" aria-label="5 / 5"><i></i><i></i><i></i><i></i><i></i></span>
             <blockquote class="sm-rv__quote">{{ ht[review_key] }}</blockquote>
             <figcaption class="sm-rv__who">
               <span class="sm-rv__pic">

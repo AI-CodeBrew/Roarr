@@ -20,16 +20,16 @@ class GeneralTemplate1(BaseModel):
 
     # Badges (short labels; adapt to product type)
     badge_text_1: str = Field(
-        description="Badge 1 text. Short label. E.g. Best Seller, Easy Use, Quality Made, Great Value. Max 2 to 3 words."
+        description="Badge 1 text. Short label. E.g. Easy Use, Quality Made, Great Value. No sales or popularity claims such as Best Seller. Max 2 to 3 words."
     )
     badge_text_2: str = Field(
-        description="Badge 2 text. Short label. E.g. Best Seller, Easy Use, Quality Made, Great Value. Max 2 to 3 words."
+        description="Badge 2 text. Short label. E.g. Easy Use, Quality Made, Great Value. No sales or popularity claims such as Best Seller. Max 2 to 3 words."
     )
     badge_text_3: str = Field(
-        description="Badge 3 text. Short label. E.g. Best Seller, Easy Use, Quality Made, Great Value. Max 2 to 3 words."
+        description="Badge 3 text. Short label. E.g. Easy Use, Quality Made, Great Value. No sales or popularity claims such as Best Seller. Max 2 to 3 words."
     )
     badge_text_4: str = Field(
-        description="Badge 4 text. Short label. E.g. Best Seller, Easy Use, Quality Made, Great Value. Max 2 to 3 words."
+        description="Badge 4 text. Short label. E.g. Easy Use, Quality Made, Great Value. No sales or popularity claims such as Best Seller. Max 2 to 3 words."
     )
 
     # Product Q&A (3)
@@ -54,27 +54,27 @@ class GeneralTemplate1(BaseModel):
 
     # Marquee
     marquee_text_1: str = Field(
-        description="Marquee text 1. Scrolling tag. E.g. Best Seller, Quality Made, Easy Use. Max 1 to 3 words."
+        description="Marquee text 1. Scrolling tag. E.g. Quality Made, Easy Use, Everyday Pick. No sales or popularity claims such as Best Seller. Max 1 to 3 words."
     )
     marquee_text_2: str = Field(
-        description="Marquee text 2. Scrolling tag. E.g. Best Seller, Quality Made, Easy Use. Max 1 to 3 words."
+        description="Marquee text 2. Scrolling tag. E.g. Quality Made, Easy Use, Everyday Pick. No sales or popularity claims such as Best Seller. Max 1 to 3 words."
     )
     marquee_text_3: str = Field(
-        description="Marquee text 3. Scrolling tag. E.g. Best Seller, Quality Made, Easy Use. Max 1 to 3 words."
+        description="Marquee text 3. Scrolling tag. E.g. Quality Made, Easy Use, Everyday Pick. No sales or popularity claims such as Best Seller. Max 1 to 3 words."
     )
 
     # Bento stats (number + short description)
     bento_stat_1: str = Field(
-        description="Bento stat 1: a number like 94% or 10+ that highlights a key metric."
+        description="Bento figure 1. 1 to 6 characters. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light."
     )
     bento_stat_description_1: str = Field(
-        description="Bento stat 1 description. Exactly 10 words that explain and back the stat number."
+        description="Bento figure 1 description. Exactly 10 words that explain what the figure means for the product. No customer, sales or satisfaction claims."
     )
     bento_stat_2: str = Field(
-        description="Bento stat 2: a number like 94% or 10+ that highlights a key metric."
+        description="Bento figure 2. 1 to 6 characters. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light."
     )
     bento_stat_description_2: str = Field(
-        description="Bento stat 2 description. Exactly 10 words that explain and back the stat number."
+        description="Bento figure 2 description. Exactly 10 words that explain what the figure means for the product. No customer, sales or satisfaction claims."
     )
 
     # Creative sassy section — catchy, sassy or poetic statements about the product
@@ -140,22 +140,22 @@ class GeneralTemplate1(BaseModel):
 
     # Stats section — stat points about the product (heading + description per point)
     stats_section_heading: str = Field(
-        description="Stats section heading. This section contains stat points about the product. Max 3 to 5 words."
+        description="Stats section heading. This section contains fact points about the product. Max 3 to 5 words. No percentages, ratings, customer counts or survey results unless the product context states them."
     )
     stats_section_point_1_heading: str = Field(
-        description="Stat point 1 heading. Max 5 to 7 words."
+        description="Fact point 1 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_1_desc: str = Field(
         description="Stat point 1 description. Max 8 to 12 words."
     )
     stats_section_point_2_heading: str = Field(
-        description="Stat point 2 heading. Max 5 to 7 words."
+        description="Fact point 2 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_2_desc: str = Field(
         description="Stat point 2 description. Max 8 to 12 words."
     )
     stats_section_point_3_heading: str = Field(
-        description="Stat point 3 heading. Max 5 to 7 words."
+        description="Fact point 3 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_3_desc: str = Field(
         description="Stat point 3 description. Max 8 to 12 words."
@@ -262,13 +262,13 @@ class GeneralTemplate2(BaseModel):
 
     # Marquee
     marquee_text_1: str = Field(
-        description="Marquee text 1. Scrolling tag. E.g. Best Seller, Quality Made, Easy Use. Max 1 to 3 words."
+        description="Marquee text 1. Scrolling tag. E.g. Quality Made, Easy Use, Everyday Pick. No sales or popularity claims such as Best Seller. Max 1 to 3 words."
     )
     marquee_text_2: str = Field(
-        description="Marquee text 2. Scrolling tag. E.g. Best Seller, Quality Made, Easy Use. Max 1 to 3 words."
+        description="Marquee text 2. Scrolling tag. E.g. Quality Made, Easy Use, Everyday Pick. No sales or popularity claims such as Best Seller. Max 1 to 3 words."
     )
     marquee_text_3: str = Field(
-        description="Marquee text 3. Scrolling tag. E.g. Best Seller, Quality Made, Easy Use. Max 1 to 3 words."
+        description="Marquee text 3. Scrolling tag. E.g. Quality Made, Easy Use, Everyday Pick. No sales or popularity claims such as Best Seller. Max 1 to 3 words."
     )
 
     # Circular features section
@@ -366,22 +366,22 @@ class GeneralTemplate2(BaseModel):
 
     # Stats section — stat points about the product (heading + description per point)
     stats_section_heading: str = Field(
-        description="Stats section heading. This section contains stat points about the product. Max 3 to 5 words."
+        description="Stats section heading. This section contains fact points about the product. Max 3 to 5 words. No percentages, ratings, customer counts or survey results unless the product context states them."
     )
     stats_section_point_1_heading: str = Field(
-        description="Stat point 1 heading. Max 5 to 7 words."
+        description="Fact point 1 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_1_desc: str = Field(
         description="Stat point 1 description. Max 8 to 12 words."
     )
     stats_section_point_2_heading: str = Field(
-        description="Stat point 2 heading. Max 5 to 7 words."
+        description="Fact point 2 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_2_desc: str = Field(
         description="Stat point 2 description. Max 8 to 12 words."
     )
     stats_section_point_3_heading: str = Field(
-        description="Stat point 3 heading. Max 5 to 7 words."
+        description="Fact point 3 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_3_desc: str = Field(
         description="Stat point 3 description. Max 8 to 12 words."

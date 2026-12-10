@@ -13,7 +13,7 @@
             "badge_align": "center",
             "content_align": "center",
             "show_rating": false,
-            "rating_text": "Best Quality",
+            "rating_text": "",
             "rating_text_align": "center",
             "show_price": true,
             "price_align": "center",
@@ -204,14 +204,14 @@
         "roarr_loved_by_everyone": {
           "type": "shopify://apps/roarr/blocks/loved-by-everyone/01a1603e-9aab-7970-8b2b-ce92b2515051",
           "settings": {
-            "heading": "Loved by Everyone!"
+            "heading": "See it in action"
           }
         }
       },
       "block_order": [
         "roarr_loved_by_everyone"
       ],
-      "name": "Roarr - Loved By Everyone",
+      "name": "Roarr - Image Carousel",
       "settings": {
         "use_metafields": true,
         "background_color": "#ffffff",

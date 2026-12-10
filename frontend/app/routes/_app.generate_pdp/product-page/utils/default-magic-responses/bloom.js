@@ -143,7 +143,7 @@ export const BLOOM_DEFAULT_MAGIC_RESPONSES = {
     bloom_review_5_body: "Sample review text. Replace it with a real customer review. I use it as my last step at night and love it.",
     bloom_review_5_helpful_count: "23",
     bloom_bundle_heading: "Build Your [Routine]",
-    bloom_bundle_tab_1: "Best sellers",
+    bloom_bundle_tab_1: "Featured",
     bloom_bundle_tab_2: "Cleansers",
     bloom_bundle_tab_3: "Serums",
     bloom_bundle_tab_4: "Moisturisers",

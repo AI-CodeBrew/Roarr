@@ -18,9 +18,9 @@ export const FASHION_VIBE_DEFAULT_MAGIC_RESPONSES = {
     marquee_text_2: "Gold Pavé Hoops",
     marquee_text_3: "Bohemian Elegance",
 
-    bento_stat_1: "98%",
+    bento_stat_1: "18k",
     bento_stat_description_1:
-      "Customers love the sparkle and weightless feel of these hoops.",
+      "Gold-tone finish with a light, weightless feel.",
     bento_stat_2: "2024",
     bento_stat_description_2: "Signature piece from the Bohemian Elegance collection.",
 

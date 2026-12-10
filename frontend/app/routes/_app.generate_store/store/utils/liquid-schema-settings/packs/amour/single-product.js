@@ -153,7 +153,7 @@ export const AMOUR_SINGLE_PRODUCT_HOME_SETTINGS = {
         editorial_image_1: "",
         look_image_2: "",
         reviews_eyebrow: "Kind words",
-        reviews_heading: "Loved by customers",
+        reviews_heading: "What customers say",
         customer_name_1: "Reviewer Name",
         customer_review_1: "Enter customer review over here",
         customer_name_2: "Reviewer Name",

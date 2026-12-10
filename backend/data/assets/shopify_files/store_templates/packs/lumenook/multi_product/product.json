@@ -57,7 +57,7 @@
         "trust_badges_ngCUyE": {
           "type": "trust_badges",
           "settings": {
-            "trust_1": "Orders over $50 ship free",
+            "trust_1": "Secure checkout",
             "trust_2": "30 day returns"
           }
         },
@@ -186,7 +186,7 @@
         "border_radius": 20,
         "color_scheme": "",
         "card_color_scheme": "",
-        "eyebrow": "Customer Favorite · Top Rated",
+        "eyebrow": "Featured",
         "heading": "Simply Better",
         "text": "Whether it's for you or someone you love, this product delivers exactly what it promises — every single time, without compromise.",
         "heading_size": 42,

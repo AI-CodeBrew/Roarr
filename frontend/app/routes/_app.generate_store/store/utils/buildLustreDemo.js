@@ -31,7 +31,7 @@ const LUSTRE_TEXT = {
     "We choose every piece for its shape, its finish and how it feels to wear. Jewelry should lift an ordinary day, so we keep our range considered, comfortable and easy to love.",
 
   categories_heading: "Shop By Categories",
-  categories_text: "Browse our most loved styles, gathered by what you wear.",
+  categories_text: "Browse our styles, gathered by what you wear.",
   top_product_punchline_1: "Earrings",
   collection_1: "earrings",
   collection_count_1: 4,

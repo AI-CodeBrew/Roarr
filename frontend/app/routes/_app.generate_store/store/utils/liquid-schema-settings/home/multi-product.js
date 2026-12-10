@@ -378,7 +378,7 @@ export const MULTI_PRODUCT_HOME_SETTINGS = {
         watermark_text: "",
         font_watermark: "serif",
         watermark_color: "#ffffff",
-        btn_label: "Shop Best Sellers",
+        btn_label: "Shop All",
         btn_link: "shopify://products/benvoro™️-pro-ear-cleaner",
         padding_top: 60,
         padding_bottom: 60
@@ -433,7 +433,7 @@ export const MULTI_PRODUCT_HOME_SETTINGS = {
         image_media: "",
         product_ref: "24k-gold-eye-patches",
         show_float_badge: true,
-        float_badge_text: "BEST SELLER",
+        float_badge_text: "FEATURED",
         show_stars: false,
         review_count_manual: "",
         show_pill: true,

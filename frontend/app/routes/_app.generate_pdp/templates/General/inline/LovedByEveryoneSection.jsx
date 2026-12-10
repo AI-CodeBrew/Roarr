@@ -4,7 +4,7 @@ import { handleImageError } from './utils';
 import EditableImage from '../../HealthBeauty/inline/EditableImage';
 
 /**
- * Loved by Everyone Section component
+ * Image carousel section component
  */
 const LovedByEveryoneSection = ({ content, inlineEdit }) => {
   const [lovedByEveryoneIndex, setLovedByEveryoneIndex] = useState(0);
@@ -18,7 +18,7 @@ const LovedByEveryoneSection = ({ content, inlineEdit }) => {
     <div className="bg-white px-4 py-4">
       <div className="max-w-[1280px] mx-auto">
         <h2 className="text-xl font-bold text-black text-center mb-4">
-          Loved by Everyone!
+          See it in action
         </h2>
 
         {/* Mobile Carousel */}
@@ -38,10 +38,10 @@ const LovedByEveryoneSection = ({ content, inlineEdit }) => {
                     <div className="aspect-square rounded-lg overflow-hidden relative">
                       <EditableImage
                         enabled={editEnabled}
-                        label={`Loved By Image ${index + 1}`}
+                        label={`Carousel image ${index + 1}`}
                         badge="Image"
                         src={imageUrl || ''}
-                        alt={`Loved by everyone ${index + 1}`}
+                        alt={`Gallery image ${index + 1}`}
                         imageKey={imageKey}
                         pageId={inlineEdit?.pageId || null}
                         referenceImages={content.reference_images || []}
@@ -51,7 +51,7 @@ const LovedByEveryoneSection = ({ content, inlineEdit }) => {
                           {imageUrl ? (
                             <img
                               src={imageUrl}
-                              alt={`Loved by everyone ${index + 1}`}
+                              alt={`Gallery image ${index + 1}`}
                               className="w-full h-full object-cover block"
                               onError={handleImageError}
                             />

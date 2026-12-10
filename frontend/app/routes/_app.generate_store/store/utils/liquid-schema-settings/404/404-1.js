@@ -30,7 +30,7 @@ export const DEFAULT_NOT_FOUND_PAGE_SETTINGS = {
         btn_1_link: "",
         btn_1_bg: "#000000",
         btn_1_text: "#ffffff",
-        btn_2_label: "Shop Best Sellers",
+        btn_2_label: "Shop All",
         btn_2_link: "",
         btn_2_bg: "rgba(0,0,0,0)",
         btn_2_text: "#000000",

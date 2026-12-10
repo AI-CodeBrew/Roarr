@@ -335,7 +335,6 @@ export default function PlayKidsPreview({
           <div className="pk-cards">
             {reviews.map((review) => (
               <div className="pk-card" key={review.name + review.title}>
-                <div className="pk-stars">★★★★★</div>
                 <h3>{review.title}</h3>
                 <p>{review.body}</p>
                 <b>{review.name}</b>

@@ -20,23 +20,23 @@ class HealthBeautyTemplate1(BaseModel):
 
     # Badges (short labels for health & beauty)
     badge_text_1: str = Field(
-        description="Badge 1 text. Short label for beauty/skincare. E.g. 100% Organic, Cruelty Free, Dermatologist Tested, Paraben Free. Max 2 to 3 words."
+        description="Badge 1 text. Short label for beauty/skincare. E.g. Gentle Formula, Daily Use, Lightweight Feel. Name a certification or test (Organic, Cruelty Free, Dermatologist Tested) only if the product context states it. Max 2 to 3 words."
     )
     badge_text_2: str = Field(
-        description="Badge 2 text. Short label for beauty/skincare. E.g. 100% Organic, Cruelty Free, Dermatologist Tested, Paraben Free. Max 2 to 3 words."
+        description="Badge 2 text. Short label for beauty/skincare. E.g. Gentle Formula, Daily Use, Lightweight Feel. Name a certification or test (Organic, Cruelty Free, Dermatologist Tested) only if the product context states it. Max 2 to 3 words."
     )
     badge_text_3: str = Field(
-        description="Badge 3 text. Short label for beauty/skincare. E.g. 100% Organic, Cruelty Free, Dermatologist Tested, Paraben Free. Max 2 to 3 words."
+        description="Badge 3 text. Short label for beauty/skincare. E.g. Gentle Formula, Daily Use, Lightweight Feel. Name a certification or test (Organic, Cruelty Free, Dermatologist Tested) only if the product context states it. Max 2 to 3 words."
     )
     badge_text_4: str = Field(
-        description="Badge 4 text. Short label for beauty/skincare. E.g. 100% Organic, Cruelty Free, Dermatologist Tested, Paraben Free. Max 2 to 3 words."
+        description="Badge 4 text. Short label for beauty/skincare. E.g. Gentle Formula, Daily Use, Lightweight Feel. Name a certification or test (Organic, Cruelty Free, Dermatologist Tested) only if the product context states it. Max 2 to 3 words."
     )
 
     marquee_text_1: str = Field(
-        description="Marquee text 1. Max 1 to 3 words. E.g, 100% Organic"
+        description="Marquee text 1. Max 1 to 3 words. E.g, Gentle Formula. No certifications or test claims unless the product context states them."
     )
     marquee_text_2: str = Field(
-        description="Marquee text 2. Max 1 to 3 words. E.g, Clinically Tested"
+        description="Marquee text 2. Max 1 to 3 words. E.g, Daily Glow. No certifications or test claims unless the product context states them."
     )
     marquee_text_3: str = Field(
         description="Marquee text 3. Max 1 to 3 words. E.g, Cruelty Free"
@@ -44,16 +44,16 @@ class HealthBeautyTemplate1(BaseModel):
 
     # Bento stats (number + short description)
     bento_stat_1: str = Field(
-        description="Bento stat 1: a number like 94% or 10+ that highlights a key metric."
+        description="Bento figure 1. 1 to 6 characters. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light."
     )
     bento_stat_description_1: str = Field(
-        description="Bento stat 1 description. Exactly 10 words that explain and back the stat number."
+        description="Bento figure 1 description. Exactly 10 words that explain what the figure means for the product. No customer, sales or satisfaction claims."
     )
     bento_stat_2: str = Field(
-        description="Bento stat 2: a number like 94% or 10+ that highlights a key metric."
+        description="Bento figure 2. 1 to 6 characters. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light."
     )
     bento_stat_description_2: str = Field(
-        description="Bento stat 2 description. Exactly 10 words that explain and back the stat number."
+        description="Bento figure 2 description. Exactly 10 words that explain what the figure means for the product. No customer, sales or satisfaction claims."
     )
 
     # Product Questions and Answers (1–3)
@@ -164,22 +164,22 @@ class HealthBeautyTemplate1(BaseModel):
 
     # Stats section — contains stat points about the product
     stats_section_heading: str = Field(
-        description="Stats section heading. This section contains stat points about the product. Max 3 to 5 words."
+        description="Stats section heading. This section contains fact points about the product. Max 3 to 5 words. No percentages, ratings, customer counts or survey results unless the product context states them."
     )
     stats_section_point_1_heading: str = Field(
-        description="Stat point 1 heading. Max 5 to 7 words."
+        description="Fact point 1 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_1_desc: str = Field(
         description="Stat point 1 description. Max 8 to 12 words."
     )
     stats_section_point_2_heading: str = Field(
-        description="Stat point 2 heading. Max 5 to 7 words."
+        description="Fact point 2 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_2_desc: str = Field(
         description="Stat point 2 description. Max 8 to 12 words."
     )
     stats_section_point_3_heading: str = Field(
-        description="Stat point 3 heading. Max 5 to 7 words."
+        description="Fact point 3 heading. Max 5 to 7 words. A product fact, not a customer, sales or survey figure."
     )
     stats_section_point_3_desc: str = Field(
         description="Stat point 3 description. Max 8 to 12 words."
@@ -250,7 +250,7 @@ class HealthBeautyTemplate1(BaseModel):
         description="FAQ answer 2. Max 30 to 40 words."
     )
     faq_question_3: str = Field(
-        description="FAQ question 3. E.g, Is there a money-back guarantee?"
+        description="FAQ question 3. E.g, How often should I use it?"
     )
     faq_answer_3: str = Field(
         description="FAQ answer 3. Max 30 to 40 words."
@@ -268,10 +268,10 @@ class HealthBeautyTemplate2(BaseModel):
     )
 
     marquee_text_1: str = Field(
-        description="Marquee text 1. Max 1 to 3 words. E.g, 100% Organic"
+        description="Marquee text 1. Max 1 to 3 words. E.g, Gentle Formula. No certifications or test claims unless the product context states them."
     )
     marquee_text_2: str = Field(
-        description="Marquee text 2. Max 1 to 3 words. E.g, Clinically Tested"
+        description="Marquee text 2. Max 1 to 3 words. E.g, Daily Glow. No certifications or test claims unless the product context states them."
     )
     marquee_text_3: str = Field(
         description="Marquee text 3. Max 1 to 3 words. E.g, Cruelty Free"
@@ -279,16 +279,16 @@ class HealthBeautyTemplate2(BaseModel):
     
     # Badges (short labels for health & beauty)
     badge_text_1: str = Field(
-        description="Badge 1 text. Short label for beauty/skincare. E.g. 100% Organic, Cruelty Free, Dermatologist Tested, Paraben Free. Max 2 to 3 words."
+        description="Badge 1 text. Short label for beauty/skincare. E.g. Gentle Formula, Daily Use, Lightweight Feel. Name a certification or test (Organic, Cruelty Free, Dermatologist Tested) only if the product context states it. Max 2 to 3 words."
     )
     badge_text_2: str = Field(
-        description="Badge 2 text. Short label for beauty/skincare. E.g. 100% Organic, Cruelty Free, Dermatologist Tested, Paraben Free. Max 2 to 3 words."
+        description="Badge 2 text. Short label for beauty/skincare. E.g. Gentle Formula, Daily Use, Lightweight Feel. Name a certification or test (Organic, Cruelty Free, Dermatologist Tested) only if the product context states it. Max 2 to 3 words."
     )
     badge_text_3: str = Field(
-        description="Badge 3 text. Short label for beauty/skincare. E.g. 100% Organic, Cruelty Free, Dermatologist Tested, Paraben Free. Max 2 to 3 words."
+        description="Badge 3 text. Short label for beauty/skincare. E.g. Gentle Formula, Daily Use, Lightweight Feel. Name a certification or test (Organic, Cruelty Free, Dermatologist Tested) only if the product context states it. Max 2 to 3 words."
     )
     badge_text_4: str = Field(
-        description="Badge 4 text. Short label for beauty/skincare. E.g. 100% Organic, Cruelty Free, Dermatologist Tested, Paraben Free. Max 2 to 3 words."
+        description="Badge 4 text. Short label for beauty/skincare. E.g. Gentle Formula, Daily Use, Lightweight Feel. Name a certification or test (Organic, Cruelty Free, Dermatologist Tested) only if the product context states it. Max 2 to 3 words."
     )
 
     # Product Questions and Answers
@@ -310,7 +310,7 @@ class HealthBeautyTemplate2(BaseModel):
         description="Short question about the product, potentially asked by the customer. E.g, When will I see results?"
     )
     product_question_3_answer: str = Field(
-        description="Answer to the question about the product, potentially asked by the customer. Short 8 to 12 words. E.g, Most customers notice improvements within 2-4 weeks."
+        description="Answer to the question about the product, potentially asked by the customer. Short 8 to 12 words. E.g, Apply a thin layer to clean, dry skin each morning. No customer results or timelines."
     )
     
     product_question_4: str = Field(
@@ -322,10 +322,10 @@ class HealthBeautyTemplate2(BaseModel):
     
     # Mid Section 1
     high_impacting_product_heading: str = Field(
-        description="High impacting statement as a heading. Max 3 to 4 words. E.g, Built for Long Lasting Results"
+        description="High impacting statement as a heading. Max 3 to 4 words. E.g, Made for Daily Care"
     )
     high_impacting_product_subheading: str = Field(
-        description="High impacting statement as a subheading. Max 25 to 30 words. E.g, Our advanced formula combines cutting-edge science with nature's finest ingredients to deliver transformative results."
+        description="High impacting statement as a subheading. Max 25 to 30 words. E.g, A lightweight formula designed to fit easily into your routine, morning and night. No result, clinical or science claims unless the product context states them."
     )
     
     # Before/After Section
@@ -421,7 +421,7 @@ class HealthBeautyTemplate2(BaseModel):
         description="Benefit-driven heading for the four-blocks section (beauty/skincare). Max 3 to 4 words. E.g. Features that elevate your glow"
     )
     four_blocks_subheading: str = Field(
-        description="Subheading for the four-blocks section. Max 8 to 12 words. E.g. Our formula combines proven ingredients with gentle care for visible results you can trust."
+        description="Subheading for the four-blocks section. Max 8 to 12 words. E.g. A gentle formula made for a simple daily routine."
     )
 
     four_blocks_block_1_name: str = Field(
@@ -449,27 +449,27 @@ class HealthBeautyTemplate2(BaseModel):
         description="Benefit or feature name for beauty/skincare product. Max 2 to 3 words. E.g. Visible Results"
     )
     four_blocks_block_4_desc: str = Field(
-        description="Description of the benefit or feature. Max 8 to 12 words. E.g. Clinically shown to improve skin clarity and radiance within weeks."
+        description="Description of the benefit or feature. Max 8 to 12 words. E.g. Lightweight texture that absorbs quickly without a greasy feel."
     )
     
     # Stats section — contains stat points about the product
     stats_section_heading: str = Field(
-        description="Stats section heading. This section contains stat points about the product. Max 3 to 5 words. E.g. Proven results you can trust."
+        description="Stats section heading. This section contains stat points about the product. Max 3 to 5 words. E.g. What makes it different. No percentages, ratings or survey results unless the product context states them."
     )
     stats_section_point_1_heading: str = Field(
-        description="Stat point 1 heading. Max 5 to 7 words. E.g. Visible Improvement."
+        description="Stat point 1 heading. Max 5 to 7 words. E.g. Lightweight Daily Texture."
     )
     stats_section_point_1_desc: str = Field(
         description="Stat point 1 description. Max 8 to 12 words."
     )
     stats_section_point_2_heading: str = Field(
-        description="Stat point 2 heading. Max 5 to 7 words. E.g. Smoother, More Radiant Skin."
+        description="Stat point 2 heading. Max 5 to 7 words. E.g. Absorbs Without Residue."
     )
     stats_section_point_2_desc: str = Field(
         description="Stat point 2 description. Max 8 to 12 words."
     )
     stats_section_point_3_heading: str = Field(
-        description="Stat point 3 heading. Max 5 to 7 words. E.g. Reduction in Fine Lines."
+        description="Stat point 3 heading. Max 5 to 7 words. E.g. Easy Pump Bottle."
     )
     stats_section_point_3_desc: str = Field(
         description="Stat point 3 description. Max 8 to 12 words."
@@ -491,7 +491,7 @@ class HealthBeautyTemplate2(BaseModel):
         description="What sets us apart feature 1. Max 3 words. E.g, Natural Ingredients"
     )
     what_sets_us_apart_feature_2: str = Field(
-        description="What sets us apart feature 2. Max 3 words. E.g, Clinically Tested"
+        description="What sets us apart feature 2. Max 3 words. E.g, Gentle Formula. No test or certification claims unless the product context states them."
     )
     what_sets_us_apart_feature_3: str = Field(
         description="What sets us apart feature 3. Max 3 words. E.g, Fast Results"
@@ -512,10 +512,10 @@ class HealthBeautyTemplate2(BaseModel):
         description="FAQ answer 2. Max 30 to 40 words. E.g, Yes, our product works well with your existing skincare routine. Apply after cleansing and before moisturizer."
     )
     faq_question_3: str = Field(
-        description="FAQ question 3. E.g, Is there a money-back guarantee?"
+        description="FAQ question 3. E.g, How often should I use it?"
     )
     faq_answer_3: str = Field(
-        description="FAQ answer 3. Max 30 to 40 words. E.g, Yes, we offer a 30-day satisfaction guarantee. If you're not completely satisfied, contact us for a full refund."
+        description="FAQ answer 3. Max 30 to 40 words. E.g, Use it once or twice a day on clean skin, or as directed on the packaging. Never invent guarantees, refund terms or shipping promises."
     )
     faq_question_4: str = Field(
         description="FAQ question 4. E.g, What if I have sensitive skin?"
@@ -549,8 +549,8 @@ class HealthBeautyGlow(BaseModel):
     badge_text_1: str = Field(description="Trust line under the buy button. 1 to 3 words.")
     badge_text_2: str = Field(description="Trust line. 1 to 3 words. Different from the first.")
     badge_text_3: str = Field(description="Trust line. 1 to 3 words. Different from the first two.")
-    delivery_line: str = Field(description="One delivery line under the buy button. 6 to 12 words. Example Estimated delivery in 5 to 8 days.")
-    shipping_line: str = Field(description="One shipping line under the buy button. 6 to 12 words. Example Free shipping and returns on orders over $75.")
+    delivery_line: str = Field(description="One delivery line under the buy button. 6 to 12 words. Only if the product context states delivery times; otherwise an empty string. Never invent times.")
+    shipping_line: str = Field(description="One shipping line under the buy button. 6 to 12 words. Only if the product context states shipping or return terms; otherwise an empty string. Never invent thresholds or free shipping.")
     product_question_1: str = Field(description="Tab label. 1 to 3 words. Example Product detail.")
     product_question_1_answer: str = Field(description="Accordion answer. 12 to 22 words.")
     product_question_2: str = Field(description="Tab label. 2 to 4 words. Example Shipping and return.")
@@ -574,11 +574,11 @@ class HealthBeautyGlow(BaseModel):
     circular_feature_4_desc: str = Field(description="Caption for the fourth benefit. 8 to 14 words.")
     circular_feature_5_name: str = Field(description="One-word benefit for the fifth row. Different from the first four.")
     circular_feature_5_desc: str = Field(description="Caption for the fifth benefit. 8 to 14 words.")
-    bento_stat_1: str = Field(description="Short result figure. 2 to 5 characters. Example 100% or 24h.")
+    bento_stat_1: str = Field(description="Short figure. 2 to 6 characters. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light.")
     bento_stat_description_1: str = Field(description="Line under the first figure. 4 to 8 words.")
-    bento_stat_2: str = Field(description="Short result figure. 2 to 5 characters. Different from the first.")
+    bento_stat_2: str = Field(description="Short figure. 2 to 6 characters. Different from the first. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light.")
     bento_stat_description_2: str = Field(description="Line under the second figure. 4 to 8 words.")
-    stats_section_point_1_heading: str = Field(description="Short result figure. 2 to 8 characters. Example 0 flake.")
+    stats_section_point_1_heading: str = Field(description="Short figure. 2 to 8 characters. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light.")
     stats_section_point_1_desc: str = Field(description="Line under the third figure. 4 to 8 words.")
     four_blocks_heading: str = Field(description="Small label above the ingredients heading. 1 word. Example Ingredients.")
     four_blocks_subheading: str = Field(description="Ingredients heading. 4 to 8 words.")

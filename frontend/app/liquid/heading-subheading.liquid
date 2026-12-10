@@ -67,10 +67,13 @@
           <div class="hl-marquee-wrapper">
             <div class="hl-marquee-track">
               {%- capture cards -%}
-          <div class="hl-card"><div class="hl-icon">{{ icon }}</div><h3 class="tae-text-h3">Natural Formula</h3><p class="tae-text-body">Crafted with pure ingredients.</p></div>
-          <div class="hl-card"><div class="hl-icon">{{ icon }}</div><h3 class="tae-text-h3">Deep Hydration</h3><p class="tae-text-body">Locks in moisture for soft skin.</p></div>
-          <div class="hl-card"><div class="hl-icon">{{ icon }}</div><h3 class="tae-text-h3">Visible Results</h3><p class="tae-text-body">Supports healthier-looking skin.</p></div>
-          <div class="hl-card"><div class="hl-icon">{{ icon }}</div><h3 class="tae-text-h3">Daily Safe</h3><p class="tae-text-body">Gentle for everyday routine.</p></div>
+          {%- for i in (1..4) -%}
+            {%- assign card_title_key = 'card_' | append: i | append: '_title' -%}
+            {%- assign card_text_key = 'card_' | append: i | append: '_text' -%}
+            {%- capture card_default -%}Highlight {{ i }}{%- endcapture -%}{%- assign card_title = s[card_title_key] | default: card_default -%}
+            {%- assign card_text = s[card_text_key] | default: 'Describe this highlight.' -%}
+            <div class="hl-card"><div class="hl-icon">{{ icon }}</div><h3 class="tae-text-h3">{{ card_title }}</h3><p class="tae-text-body">{{ card_text }}</p></div>
+          {%- endfor -%}
         {%- endcapture -%}
               {{ cards -}}
               {{- cards }}

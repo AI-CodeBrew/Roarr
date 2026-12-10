@@ -173,11 +173,11 @@ export const FASHION_TEMPLATE_SETTINGS = {
             cell_2_text: "",
             cell_3_heading: "The Best in Town",
             cell_3_text: "Limited Options Available",
-            p2_heading: "95%",
-            p2_text: "Complete customer satisfaction achieved through personalized solutions and proactive support.",
+            p2_heading: "",
+            p2_text: "",
             p2_text_align: "left",
-            p3_heading: "10+",
-            p3_text: "Years of innovation empowering businesses to thrive in a competitive market.",
+            p3_heading: "",
+            p3_text: "",
             p3_text_align: "left"
         },
         /* trust-badges: roarr-trust-badge-section */
@@ -213,7 +213,7 @@ export const FASHION_TEMPLATE_SETTINGS = {
             badge_1_text: "Top Quality",
             badge_2_text: "Elegance",
             badge_3_text: "Ethically Made",
-            badge_4_text: "Top Rated",
+            badge_4_text: "Featured",
             badge_1_icon: null,
             badge_2_icon: null,
             badge_3_icon: null,
@@ -411,7 +411,7 @@ export const FASHION_TEMPLATE_SETTINGS = {
             "badge_align": "center",
             "content_align": "center",
             "show_rating": false,
-            "rating_text": "Best Quality",
+            "rating_text": "",
             "rating_text_align": "center",
             "show_price": true,
             "price_align": "center",
@@ -535,7 +535,7 @@ export const FASHION_TEMPLATE_SETTINGS = {
             h5_weight: 500,
             h6_size: 16,
             h6_weight: 500,
-            heading: "Loved by Everyone!"
+            heading: "See it in action"
         },
         /* image-with-text: roarr-empty-section-2 */
         "image-with-text": {

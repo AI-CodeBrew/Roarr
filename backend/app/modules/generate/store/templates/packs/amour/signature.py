@@ -85,7 +85,7 @@ class HomePageAmourStore(BaseModel):
     story_caption_line: str = Field(description="Small uppercase line under the caption. 3 to 6 words.")
 
     reviews_eyebrow: str = Field(description="Italic line above the reviews heading. 1 to 3 words.")
-    reviews_heading: str = Field(description="Reviews heading. 2 to 5 words. Example: Loved by customers.")
+    reviews_heading: str = Field(description="Reviews heading. 2 to 5 words. Example: What customers say. No counts, ratings or popularity claims.")
 
     tabs_heading: str = Field(description="Heading of the numbered list. 2 to 5 words.")
     tab_1_title: str = Field(description="Numbered row 1 title. 1 to 3 words.")

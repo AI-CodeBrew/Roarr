@@ -61,9 +61,7 @@
       font-weight: 900;
       font-family: "Instrument";
 
-  
     }
-    
 
     .ts-nav { display: flex; gap: 12px; }
     @media(max-width: 767px) { .ts-nav { display: none; } }
@@ -150,7 +148,6 @@
                 <div style="width:60px;height:60px;border-radius:50%;background:currentColor;opacity:0.1;flex-shrink:0;"></div>
                 <h4 class="ts-name">{{ customer_name_1 | default: ph_reviewer_name }}</h4>
               </div>
-              <div class="ts-stars">{% for s in (1..5) %}<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>{% endfor %}</div>
               <p class="ts-review">{{ customer_review_1 | default: ph_review_body }}</p>
             </div>
 
@@ -159,7 +156,6 @@
                 <div style="width:60px;height:60px;border-radius:50%;background:currentColor;opacity:0.1;flex-shrink:0;"></div>
                 <h4 class="ts-name">{{ customer_name_2 | default: ph_reviewer_name }}</h4>
               </div>
-              <div class="ts-stars">{% for s in (1..5) %}<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>{% endfor %}</div>
               <p class="ts-review">{{ customer_review_2 | default: ph_review_body }}</p>
             </div>
 
@@ -168,7 +164,6 @@
                 <div style="width:60px;height:60px;border-radius:50%;background:currentColor;opacity:0.1;flex-shrink:0;"></div>
                 <h4 class="ts-name">{{ customer_name_3 | default: ph_reviewer_name }}</h4>
               </div>
-              <div class="ts-stars">{% for s in (1..5) %}<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>{% endfor %}</div>
               <p class="ts-review">{{ customer_review_3 | default: ph_review_body }}</p>
             </div>
 
@@ -177,7 +172,6 @@
                 <div style="width:60px;height:60px;border-radius:50%;background:currentColor;opacity:0.1;flex-shrink:0;"></div>
                 <h4 class="ts-name">{{ customer_name_4 | default: ph_reviewer_name }}</h4>
               </div>
-              <div class="ts-stars">{% for s in (1..5) %}<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>{% endfor %}</div>
               <p class="ts-review">{{ customer_review_4 | default: ph_review_body }}</p>
             </div>
 
@@ -186,7 +180,6 @@
                 <div style="width:60px;height:60px;border-radius:50%;background:currentColor;opacity:0.1;flex-shrink:0;"></div>
                 <h4 class="ts-name">{{ customer_name_5 | default: ph_reviewer_name }}</h4>
               </div>
-              <div class="ts-stars">{% for s in (1..5) %}<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>{% endfor %}</div>
               <p class="ts-review">{{ customer_review_5 | default: ph_review_body }}</p>
             </div>
 

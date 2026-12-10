@@ -44,7 +44,7 @@ const HEARTH_TEXT = {
 
   deal_kicker: "Special deals",
   deal_heading: "Kitchen Favorites Are Waiting For You",
-  deal_text: "Take a look through this season's most loved kitchen pieces.",
+  deal_text: "Take a look through this season's kitchen pieces.",
 
   showcase_kicker: "Collection",
   showcase_heading: "Discover The Craft In Our Kitchen",

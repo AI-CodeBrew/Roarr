@@ -44,7 +44,7 @@ const VELOUR_TEXT = {
 
   deal_kicker: "Special deals",
   deal_heading: "Seasonal Favorites Are Waiting For You",
-  deal_text: "Take a look through this season's most loved styles.",
+  deal_text: "Take a look through this season's styles.",
 
   showcase_kicker: "Collection",
   showcase_heading: "Discover The Looks In Our Gallery",

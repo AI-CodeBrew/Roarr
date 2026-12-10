@@ -19,8 +19,8 @@ export const GENERAL_DEFAULT_MAGIC_RESPONSES = {
     
         bento_stat_1: "24h",
         bento_stat_description_1: "Keeps your drinks ice-cold for hours on end, perfect for all-day hydration.",
-        bento_stat_2: "100%",
-        bento_stat_description_2: "Commitment to durable, timeless designs that upgrade your daily routine.",
+        bento_stat_2: "40 oz",
+        bento_stat_description_2: "Large capacity that keeps you going through the day.",
     
         product_question_1: "How long does it stay cold?",
         product_question_1_answer: "Double-wall insulation keeps beverages ice-cold or piping hot for hours.",
@@ -63,7 +63,7 @@ export const GENERAL_DEFAULT_MAGIC_RESPONSES = {
         four_blocks_block_4_name: "Leak-Proof Lid",
         four_blocks_block_4_desc: "Innovative lid design ensures your beverages stay securely inside the tumbler.",
     
-        stats_section_heading: "Trusted for Daily Hydration",
+        stats_section_heading: "Made for Daily Hydration",
         stats_section_point_1_heading: "Unmatched Temperature Retention",
         stats_section_point_1_desc: "Double-wall insulation ensures your hot drinks stay hot and cold drinks stay cold.",
         stats_section_point_2_heading: "Designed for the On-the-Go",

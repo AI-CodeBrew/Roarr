@@ -1529,7 +1529,7 @@ const AMOUR_HOME_TEXT_BASE = {
     "story_caption_title": "Loved daily",
     "story_caption_line": "Part of every day",
     "reviews_eyebrow": "Kind words",
-    "reviews_heading": "Loved by customers",
+    "reviews_heading": "What customers say",
     "tabs_heading": "Why it's special",
     "tab_1_title": "Quality",
     "tab_1_text": "Carefully made with materials chosen to look beautiful and last.",
@@ -1749,7 +1749,7 @@ const AMOUR_TEXT_OVERRIDES = {
         "tab_2_text": "Solid wood painted soft rose with hand-finished gold trim.",
         "tab_3_title": "Storage",
         "tab_3_text": "A mirror and velvet-lined tray for rings, clips and keepsakes.",
-        "gallery_heading": "Loved by little ones"
+        "gallery_heading": "Made for little ones"
     },
     "car_accessories": {
         "demo_product_title": "Aura Car Vent Diffuser",

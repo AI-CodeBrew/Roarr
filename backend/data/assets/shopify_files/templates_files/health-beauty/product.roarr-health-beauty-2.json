@@ -13,7 +13,7 @@
             "badge_align": "center",
             "content_align": "center",
             "show_rating": false,
-            "rating_text": "Best Quality",
+            "rating_text": "",
             "rating_text_align": "center",
             "show_price": true,
             "price_align": "center",
@@ -205,13 +205,13 @@
           "settings": {
             "use_metafields": true,
             "show_heading_subheading": true,
-            "heading": "Loved by thousands",
-            "subheading": "Discover why people trust our products.",
+            "heading": "Take a closer look",
+            "subheading": "A quick look at what this product offers.",
             "show_highlights": false,
             "marquee_speed": 20,
             "highlights_border_radius": 24,
-            "heading_start": "Harness nature's power with our",
-            "heading_italic": "skincare."
+            "heading_start": "Key features of our",
+            "heading_italic": "product."
           }
         }
       },
@@ -252,14 +252,14 @@
         "roarr_loved_by_everyone": {
           "type": "shopify://apps/roarr/blocks/loved-by-everyone/01a1603e-9aab-7970-8b2b-ce92b2515051",
           "settings": {
-            "heading": "Loved by Everyone!"
+            "heading": "See it in action"
           }
         }
       },
       "block_order": [
         "roarr_loved_by_everyone"
       ],
-      "name": "Roarr - Loved By Everyone",
+      "name": "Roarr - Image Carousel",
       "settings": {
         "use_metafields": false,
         "background_color": "#ffffff",

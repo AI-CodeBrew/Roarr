@@ -1124,7 +1124,7 @@
                           {%- if t.showMostPopular -%}
                             <div class="bundle-most-popular-badge">
                               <span class="bundle-most-popular-star" aria-hidden="true"></span>
-                              {{ t.mostPopularText | default: 'Most Popular' }}
+                              {{ t.mostPopularText | default: 'Recommended' }}
                             </div>
                           {%- endif -%}
                           {%- if t.limitedOfferEnabled and t.limitedOfferEndsAt != blank -%}
@@ -1522,7 +1522,7 @@
       { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "info": "Uses Shopify Pay, Apple Pay, etc.", "default": true }
     ]},
     { "type": "trust_badges", "name": "Trust Icons", "limit": 1, "settings": [
-      { "type": "text", "id": "trust_1", "label": "Trust Icon 1 Text", "default": "Orders over $50 ship free" },
+      { "type": "text", "id": "trust_1", "label": "Trust Icon 1 Text", "default": "Secure checkout" },
       { "type": "text", "id": "trust_2", "label": "Trust Icon 2 Text", "default": "30 day returns" }
     ]},
     { "type": "accordion", "name": "Accordion", "settings": [

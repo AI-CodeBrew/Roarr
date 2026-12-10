@@ -68,7 +68,7 @@ export const DEFAULT_PRODUCT_PAGE_SETTINGS = {
             {
                 type: "trust_badges",
                 settings: {
-                    trust_1: "Orders over $50 ship free",
+                    trust_1: "Secure checkout",
                     trust_2: "30 day returns"
                 }
             },

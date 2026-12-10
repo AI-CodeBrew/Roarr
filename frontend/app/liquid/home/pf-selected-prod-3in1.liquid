@@ -113,7 +113,7 @@
         </h3>
 
         {% if section.settings.show_stars %}
-          <div class="ps-stars">★★★★★ ({{ section.settings.review_count_manual }})</div>
+          {%- assign ps_rating = product.metafields.reviews.rating.value -%}{% if ps_rating != blank and ps_rating.scale_max > 0 %}{%- assign ps_stars = ps_rating.rating | times: 5.0 | divided_by: ps_rating.scale_max | round -%}{%- assign ps_count = product.metafields.reviews.rating_count.value | default: product.metafields.reviews.rating_count -%}<div class="ps-stars" role="img" aria-label="{{ ps_rating.rating | round: 1 }} / {{ ps_rating.scale_max }}">{% for i in (1..5) %}{% if i <= ps_stars %}★{% else %}☆{% endif %}{% endfor %}{% if ps_count != blank %} ({{ ps_count }}){% endif %}</div>{% endif %}
         {% endif %}
 
         <div class="ps-price">

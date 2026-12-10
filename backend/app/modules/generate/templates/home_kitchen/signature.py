@@ -64,16 +64,16 @@ class HomeKitchenTemplate1(BaseModel):
 
     # Bento stats (number + short description)
     bento_stat_1: str = Field(
-        description="Bento stat 1: a number like 94% or 10+ that highlights a key metric."
+        description="Bento figure 1. 1 to 6 characters. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light."
     )
     bento_stat_description_1: str = Field(
-        description="Bento stat 1 description. Exactly 10 words that explain and back the stat number."
+        description="Bento figure 1 description. Exactly 10 words that explain what the figure means for the product. No customer, sales or satisfaction claims."
     )
     bento_stat_2: str = Field(
-        description="Bento stat 2: a number like 94% or 10+ that highlights a key metric."
+        description="Bento figure 2. 1 to 6 characters. A real figure stated in the product context, such as a size, capacity, weight, count, run time or warranty (e.g. 750ml, 24h, 2 yr). Never invent percentages, ratings, sales or customer counts or survey results. If the context states no figure, use one short word of up to 6 characters, such as Daily or Light."
     )
     bento_stat_description_2: str = Field(
-        description="Bento stat 2 description. Exactly 10 words that explain and back the stat number."
+        description="Bento figure 2 description. Exactly 10 words that explain what the figure means for the product. No customer, sales or satisfaction claims."
     )
 
     # Creative sassy section

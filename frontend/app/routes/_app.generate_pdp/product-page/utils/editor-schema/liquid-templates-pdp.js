@@ -221,10 +221,10 @@ export const PDP_TEMPLATE_SCHEMAS = {
         ]
     },
     "loved-by-everyone": {
-        displayName: "Loved by Everyone",
+        displayName: "Image Carousel",
         useForm: true,
         fields: [
-            // { type: "text", key: "heading", formKey: "text.loved_by_everyone_heading", label: "Heading", placeholder: "Loved by Everyone!", productMetafield: null },
+            // { type: "text", key: "heading", formKey: "text.loved_by_everyone_heading", label: "Heading", placeholder: "See it in action", productMetafield: null },
             { type: "image", key: "image_1", formKey: "images.body_images.happy_customer_image_1", label: "Image 1", productMetafield: "roarr.happy_customer_image_1" },
             { type: "image", key: "image_2", formKey: "images.body_images.happy_customer_image_2", label: "Image 2", productMetafield: "roarr.happy_customer_image_2" },
             { type: "image", key: "image_3", formKey: "images.body_images.happy_customer_image_3", label: "Image 3", productMetafield: "roarr.happy_customer_image_3" }

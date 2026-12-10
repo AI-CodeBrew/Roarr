@@ -18,7 +18,7 @@ const APP_BLOCKS = [
   { handle: "heading-subheading", name: "Heading Subheading" },
   { handle: "impact-stat", name: "Impact Stats" },
   { handle: "faq", name: "FAQ" },
-  { handle: "loved-by-everyone", name: "Loved by Everyone" },
+  { handle: "loved-by-everyone", name: "Image Carousel" },
 ];
 
 const APP_BLOCK_HANDLES = new Set(APP_BLOCKS.map((block) => block.handle));

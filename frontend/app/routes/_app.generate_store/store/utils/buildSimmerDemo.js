@@ -27,7 +27,7 @@ const SIMMER_TEXT = {
 
   deal_kicker: "Special deals",
   deal_heading: "Fresh Kitchen Favorites Are Waiting For You",
-  deal_text: "Take a look through this season's most loved appliances.",
+  deal_text: "Take a look through this season's appliances.",
 
   picks_kicker: "Categories",
   picks_heading: "Our Picks For You",

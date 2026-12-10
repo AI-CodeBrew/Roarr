@@ -17,10 +17,10 @@ export const KIDS_TOYS_DEFAULT_MAGIC_RESPONSES = {
         marquee_text_2: "Kid Safe",
         marquee_text_3: "Educational",
     
-        bento_stat_1: "99%",
-        bento_stat_description_1: "Parent satisfaction with safety, quality, and educational value of toys.",
-        bento_stat_2: "15+",
-        bento_stat_description_2: "Years of bringing joy and learning to children through quality wood.",
+        bento_stat_1: "Solid",
+        bento_stat_description_1: "Solid wood pieces with smooth, rounded edges.",
+        bento_stat_2: "3+",
+        bento_stat_description_2: "Recommended for ages three and up.",
     
         product_question_1: "What age is this for?",
         product_question_1_answer: "Designed for ages 3 and up with safe, smooth wooden materials.",
@@ -66,7 +66,7 @@ export const KIDS_TOYS_DEFAULT_MAGIC_RESPONSES = {
         pillow_banner_heading: "Where Play Meets Learning",
         pillow_banner_subheading: "Quality wooden toys that bring smiles, early math skills, and endless hours of fun.",
     
-        stats_section_heading: "Trusted by Parents Everywhere",
+        stats_section_heading: "Made for Playtime",
         stats_section_point_1_heading: "Developmental Benefits for Growing Minds",
         stats_section_point_1_desc: "Enhances motor skills, counting, and cognitive development through play.",
         stats_section_point_2_heading: "Safety Tested and Certified Products",

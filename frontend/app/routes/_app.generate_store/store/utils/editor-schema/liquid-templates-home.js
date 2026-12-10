@@ -100,7 +100,7 @@ export const HOME_SINGLE_TEMPLATE_SCHEMAS = {
             { type: "text", key: "hero_review_text", formKey: "text.hero_review_text", label: "Review label", default: "Top Quality" },
             { type: "text", key: "hero_stock_text", formKey: "text.hero_stock_text", label: "Stock text", default: "In stock and ready to ship" },
             { type: "text", key: "hero_add_to_cart_text", formKey: "text.hero_add_to_cart_text", label: "Add to cart button", default: "Add To Cart" },
-            { type: "text", key: "hero_trust_1", formKey: "text.hero_trust_1", label: "Trust line 1", default: "Orders over $50 ship free" },
+            { type: "text", key: "hero_trust_1", formKey: "text.hero_trust_1", label: "Trust line 1", default: "Secure checkout" },
             { type: "text", key: "hero_trust_2", formKey: "text.hero_trust_2", label: "Trust line 2", default: "30 day returns" },
             { type: "text", key: "hero_accordion_1_title", formKey: "text.hero_accordion_1_title", label: "Accordion 1 title", default: "Shipping & Delivery" },
             { type: "text", key: "hero_accordion_1_content", formKey: "text.hero_accordion_1_content", label: "Accordion 1 content", default: "Put your product details, ingredients, or how to use instructions here." },

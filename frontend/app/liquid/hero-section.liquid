@@ -245,10 +245,14 @@
             {% if subtitle_content != blank %}
               <p class="tae-product-details-subtitle rte">{{ subtitle_content }}</p>
             {% endif %}
-            {%- if s.show_rating != false -%}
+            {%- assign rating = product.metafields.reviews.rating.value -%}
+            {%- if s.show_rating != false and rating != blank and rating.scale_max > 0 -%}
+              {%- assign rating_stars = rating.rating | times: 5.0 | divided_by: rating.scale_max | round -%}
+              {%- assign rating_label = s.rating_text -%}
+              {%- if rating_label == 'Best Quality' -%}{%- assign rating_label = '' -%}{%- endif -%}
               <div class="tae-product-details-rating">
-                <div class="tae-product-details-stars"><span class="tae-product-details-star">★★★★★</span></div>
-                <span class="tae-product-details-rating-text">{{ s.rating_text | default: 'Best Quality' }}</span>
+                <div class="tae-product-details-stars"><span class="tae-product-details-star">{% for i in (1..5) %}{% if i <= rating_stars %}★{% else %}☆{% endif %}{% endfor %}</span></div>
+                <span class="tae-product-details-rating-text">{{ rating.rating | round: 1 }}{% if rating_label != blank %} · {{ rating_label }}{% endif %}</span>
               </div>
             {%- endif -%}
 

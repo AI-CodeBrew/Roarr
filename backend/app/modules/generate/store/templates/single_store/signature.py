@@ -34,9 +34,9 @@ class HomePageSingleStore(BaseModel):
     # ---------------------------------------------------------------------------
     marquee_text_1: str = Field(
         description=(
-            "Scrolling marquee phrase 1. A brand value, shipping perk, or product attribute "
+            "Scrolling marquee phrase 1. A brand value or product attribute "
             "expressed as a punchy uppercase label. "
-            "Examples: 'Free Returns', 'Handcrafted', 'Ships Today', 'Award Winning'. Max 2 words."
+            "Examples: 'Handcrafted', 'Everyday Essentials', 'Secure Checkout', 'Thoughtfully Made'. Max 2 words. No awards, shipping or return promises."
         )
     )
     marquee_text_2: str = Field(
@@ -84,7 +84,7 @@ class HomePageSingleStore(BaseModel):
     image_with_text_description_feature_1_stat: str = Field(
         description=(
             "A punchy, eye-catching metric, number, or absolute word that serves as a visual anchor for the first key product benefit. "
-            "Examples: '100%', '3-in-1', 'Zero', '24hr', 'No'. "
+            "Examples: '3-in-1', 'Zero', '24hr', 'No'. Only figures stated in the product context; never invented percentages or ratings. "
             "Must be extremely short. Max 1 to 2 words or a short alpha-numeric string."
         )
     )
@@ -239,7 +239,7 @@ class HomePageSingleStore(BaseModel):
     why_choose_us_reason_1_heading: str = Field(
         description=(
             "Reason 1 heading — a short, confident label naming the brand's advantage. "
-            "E.g. 'Fast Delivery', '30-Day Returns', 'Ethically Made'. Max 3 to 4 words."
+            "E.g. 'Secure Checkout', 'Thoughtful Design', 'Everyday Quality'. Max 3 to 4 words. No delivery, return or guarantee promises."
         )
     )
     why_choose_us_reason_1_description: str = Field(

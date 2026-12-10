@@ -63,7 +63,7 @@ export default function ThemePreviewCard({
   onGetCredits = null,
   /** Internal shops always keep Begin Magic. */
   skipCreditGate = false,
-  /** Optional corner pill on the preview, e.g. { label: "New", tone: "new" } or { label: "Top rated", tone: "top" }. */
+  /** Optional corner pill on the preview, e.g. { label: "New", tone: "new" } or { label: "Recommended", tone: "top" }. */
   badge = null,
 }) {
   const [posterFailed, setPosterFailed] = useState(false);

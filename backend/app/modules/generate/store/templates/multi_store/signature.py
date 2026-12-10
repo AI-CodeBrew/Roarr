@@ -168,9 +168,9 @@ class HomePageMultiStore(BaseModel):
     # ---------------------------------------------------------------------------
     marquee_text_1: str = Field(
         description=(
-            "Scrolling marquee phrase 1. A brand value, shipping perk, or product attribute "
+            "Scrolling marquee phrase 1. A brand value or product attribute "
             "expressed as a punchy uppercase label. "
-            "Examples: 'Free Returns', 'Handcrafted', 'Ships Today', 'Award Winning'. Max 2 words."
+            "Examples: 'Handcrafted', 'Everyday Essentials', 'Secure Checkout', 'Thoughtfully Made'. Max 2 words. No awards, shipping or return promises."
         )
     )
     marquee_text_2: str = Field(

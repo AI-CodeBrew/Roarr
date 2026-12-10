@@ -26,7 +26,7 @@ Use a **fresh development store with Dawn**. This tests Shopify’s actual Theme
 1. Go to **Online Store → Themes → Customize** (or **Edit theme**). In the template picker choose **Products → Default product** and select the test product.
 2. Under **Product information → Add block → Apps**, add **Before/After**, **FBT** (Frequently Bought Together), and **Roarr Bundler**. Before clicking Save, confirm the first shows a visible image fallback and the other two show readable empty states. None should require opening Roarr first.
 3. Click **Save**. Open the same product using **View** in a separate tab, outside the editor. Enter the development storefront password if prompted. Reload. The same three widgets must be visible, not just editor outlines or blank gaps.
-4. Repeat for the other blocks: Accordion, Bento Grid, Buy Now Button, Circular Feature Ring, Comparison Table, Delivery Estimator, FAQ, Four Blocks, Heading Subheading, Image with Text, Impact Stats, Loved by Everyone, and Product Details. You can test in batches. Also open the homepage, a collection, and the cart after enabling the embed in step 5: product-only blocks need not appear there, and those pages should have no Roarr errors.
+4. Repeat for the other blocks: Accordion, Bento Grid, Buy Now Button, Circular Feature Ring, Comparison Table, Delivery Estimator, FAQ, Four Blocks, Heading Subheading, Image with Text, Impact Stats, Image Carousel, and Product Details. You can test in batches. Also open the homepage, a collection, and the cart after enabling the embed in step 5: product-only blocks need not appear there, and those pages should have no Roarr errors.
 
 ## 4. Check editor reloads, mobile, and failure recovery
 

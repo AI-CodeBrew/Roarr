@@ -49,7 +49,7 @@ export const CAR_ACCESSORIES_TEMPLATE_SETTINGS = {
             badge_align: "left",
             content_align: "left",
             show_rating: true,
-            rating_text: "Best Quality",
+            rating_text: "",
             rating_text_align: "left",
             show_price: true,
             price_align: "center",
@@ -170,11 +170,11 @@ export const CAR_ACCESSORIES_TEMPLATE_SETTINGS = {
             layout: "large_left",
             border_radius: 12,
             panel_gap: 20,
-            p2_heading: "95%",
-            p2_text: "Complete customer satisfaction achieved through personalized solutions and proactive support.",
+            p2_heading: "",
+            p2_text: "",
             p2_text_align: "left",
-            p3_heading: "10+",
-            p3_text: "Years of innovation empowering businesses to thrive in a competitive market.",
+            p3_heading: "",
+            p3_text: "",
             p3_text_align: "left",
             cell_1_heading: "The Best in Town",
             cell_1_text: "Limited Options Available",
@@ -543,7 +543,7 @@ export const CAR_ACCESSORIES_TEMPLATE_SETTINGS = {
             badge_align: "center",
             content_align: "center",
             show_rating: false,
-            rating_text: "Best Quality",
+            rating_text: "",
             rating_text_align: "center",
             show_price: true,
             price_align: "center",
@@ -651,7 +651,7 @@ export const CAR_ACCESSORIES_TEMPLATE_SETTINGS = {
             h5_weight: 500,
             h6_size: 16,
             h6_weight: 500,
-            heading: "Loved by Everyone!"
+            heading: "See it in action"
         },
         /* image-with-text: roarr-empty-section-2 */
         "image-with-text": {

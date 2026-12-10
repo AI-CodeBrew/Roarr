@@ -6,7 +6,7 @@ export const PRODUCT_TEMPLATE_OPTIONS = [
   {
     id: 3,
     title: "Aura",
-    badge: { label: "Top rated", tone: "top" },
+    badge: { label: "Recommended", tone: "top" },
     blurb: "Serif headlines and a cream, results-led layout",
     preview: "aura",
   },

@@ -27,7 +27,7 @@ const LUMENOOK_STORE_TEXT = {
   top_product_punchline_2_description: "Smart clocks, trays and tactile desk pieces.",
   collection_2: "desk-objects",
 
-  featured_product_subheadline_1: "Best seller",
+  featured_product_subheadline_1: "Featured",
   featured_product_subheadline_2: "New in",
   featured_product_subheadline_3: "Staff pick",
 

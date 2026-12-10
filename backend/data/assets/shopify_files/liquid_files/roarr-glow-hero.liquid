@@ -9,9 +9,9 @@
 {%- assign img5 = m.product_image_5.value | default: m.product_image_5 -%}
 {%- assign b1 = m.badge_text_1.value | default: m.badge_text_1 | default: 'Always Clean' -%}
 {%- assign b2 = m.badge_text_2.value | default: m.badge_text_2 | default: 'Always Gentle' -%}
-{%- assign b3 = m.badge_text_3.value | default: m.badge_text_3 | default: 'Clinically tested' -%}
-{%- assign delivery = m.delivery_line.value | default: m.delivery_line | default: 'Estimated delivery: 5 to 8 days' -%}
-{%- assign shipping = m.shipping_line.value | default: m.shipping_line | default: 'Free shipping and returns on orders over $75' -%}
+{%- assign b3 = m.badge_text_3.value | default: m.badge_text_3 | default: 'Gentle formula' -%}
+{%- assign delivery = m.delivery_line.value | default: m.delivery_line -%}
+{%- assign shipping = m.shipping_line.value | default: m.shipping_line -%}
 <section class="gl-hero">
   <div class="gl-grid">
     <div class="gl-media">
@@ -65,10 +65,12 @@
       </div>
       <button class="gl-atc" type="submit">{% render 'roarr-ui-string', key: 'add_to_cart' %}</button>
       {%- endform -%}
+      {%- if delivery != blank or shipping != blank -%}
       <ul class="gl-notes">
-        <li>{{ delivery }}</li>
-        <li>{{ shipping }}</li>
+        {%- if delivery != blank -%}<li>{{ delivery }}</li>{%- endif -%}
+        {%- if shipping != blank -%}<li>{{ shipping }}</li>{%- endif -%}
       </ul>
+      {%- endif -%}
     </div>
   </div>
 </section>

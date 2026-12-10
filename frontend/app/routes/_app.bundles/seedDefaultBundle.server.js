@@ -165,7 +165,7 @@ function buildDefaultBundle({ productSelectionType, productIds }) {
       showDiscountBadge: true,
       isMostPopular: true,
       showMostPopular: true,
-      mostPopularText: "Most Popular",
+      mostPopularText: "Recommended",
     },
     {
       quantity: 3,

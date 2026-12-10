@@ -179,7 +179,7 @@ export default function BundleForm({
       showSubtitle: false,
       isMostPopular: false,
       showMostPopular: false,
-      mostPopularText: "Most Popular",
+      mostPopularText: "Recommended",
       showDiscountBadge: true,
       showSavings: true,
       limitedOfferEnabled: false,
@@ -401,7 +401,7 @@ export default function BundleForm({
               showSubtitle: tier.showSubtitle !== false,
               isMostPopular: tier.isMostPopular || false,
               showMostPopular: tier.showMostPopular !== false,
-              mostPopularText: tier.mostPopularText || "Most Popular",
+              mostPopularText: tier.mostPopularText || "Recommended",
               showDiscountBadge: tier.showDiscountBadge !== false,
               showSavings: tier.showSavings !== false,
               limitedOfferEnabled: tier.limitedOfferEnabled === true,
@@ -460,7 +460,7 @@ export default function BundleForm({
         showSubtitle: false,
         isMostPopular: false,
         showMostPopular: false,
-        mostPopularText: "Most Popular",
+        mostPopularText: "Recommended",
         showDiscountBadge: true,
         showSavings: true,
         limitedOfferEnabled: false,
@@ -480,7 +480,7 @@ export default function BundleForm({
         showSubtitle: false,
         isMostPopular: true,
         showMostPopular: true,
-        mostPopularText: "Most Popular",
+        mostPopularText: "Recommended",
         showDiscountBadge: true,
         showSavings: true,
         limitedOfferEnabled: false,
@@ -499,7 +499,7 @@ export default function BundleForm({
         showSubtitle: false,
         isMostPopular: false,
         showMostPopular: false,
-        mostPopularText: "Most Popular",
+        mostPopularText: "Recommended",
         showDiscountBadge: true,
         showSavings: true,
         limitedOfferEnabled: false,
@@ -788,7 +788,7 @@ export default function BundleForm({
       showSubtitle: false,
       isMostPopular: formData.quantityDiscountTiers.length === 1, // Mark second tier as most popular
       showMostPopular: formData.quantityDiscountTiers.length === 1,
-      mostPopularText: "Most Popular",
+      mostPopularText: "Recommended",
       showDiscountBadge: true,
       showSavings: true,
       limitedOfferEnabled: false,
@@ -1336,7 +1336,7 @@ export default function BundleForm({
                     className="absolute -top-3 right-3 px-4 py-0.5 rounded text-base font-black text-white rotate-[2deg] z-10 flex items-center gap-1.5 bg-[var(--bundle-most-popular-badge-color)]"
                   >
                     <Star className="w-5 h-5 shrink-0" fill="currentColor" strokeWidth={0} />
-                    {tier.mostPopularText || "Most Popular"}
+                    {tier.mostPopularText || "Recommended"}
                   </Box>
                 )}
                 {limitedOfferActive && (

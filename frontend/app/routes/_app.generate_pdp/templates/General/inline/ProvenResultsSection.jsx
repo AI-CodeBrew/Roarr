@@ -32,7 +32,7 @@ const ProvenResultsSection = ({ content }) => {
                   {imageUrl ? (
                     <img
                       src={imageUrl}
-                      alt={`Loved by everyone ${index + 1}`}
+                      alt={`Gallery image ${index + 1}`}
                       className="w-full h-full object-cover block"
                       onError={handleImageError}
                     />

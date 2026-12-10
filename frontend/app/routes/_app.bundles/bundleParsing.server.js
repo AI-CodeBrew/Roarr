@@ -61,7 +61,7 @@ export function formatQuantityDiscountTier(tier) {
     showSubtitle: tier.showSubtitle !== false,
     isMostPopular: tier.isMostPopular || false,
     showMostPopular: tier.showMostPopular !== false,
-    mostPopularText: tier.mostPopularText || "Most Popular",
+    mostPopularText: tier.mostPopularText || "Recommended",
     priceRounding: tier.priceRounding || false,
     priceRoundingValue: tier.priceRoundingValue || ".99",
     showDiscountBadge: tier.showDiscountBadge !== false,

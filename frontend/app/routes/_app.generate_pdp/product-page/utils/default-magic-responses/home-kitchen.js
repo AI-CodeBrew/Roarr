@@ -17,10 +17,10 @@ export const HOME_KITCHEN_DEFAULT_MAGIC_RESPONSES = {
         marquee_text_2: "Ergonomic Comfort",
         marquee_text_3: "Elegant Design",
     
-        bento_stat_1: "98%",
-        bento_stat_description_1: "Customer satisfaction with the sharpness and stunning design of our knives.",
-        bento_stat_2: "10+",
-        bento_stat_description_2: "Years of providing beautiful, high-performance kitchen essentials to home cooks.",
+        bento_stat_1: "8 in",
+        bento_stat_description_1: "Precision-forged blade for clean, even slices every time.",
+        bento_stat_2: "3",
+        bento_stat_description_2: "Knives in the set: chef, utility and paring.",
     
         product_question_1: "What can I cut with it?",
         product_question_1_answer: "It effortlessly handles everything from delicate herbs to tough vegetables.",

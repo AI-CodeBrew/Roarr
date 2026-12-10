@@ -49,7 +49,7 @@ def create_bundle():
                 "showSubtitle": true,
                 "isMostPopular": false,
                 "showMostPopular": false,
-                "mostPopularText": "Most Popular",
+                "mostPopularText": "Recommended",
                 "priceRounding": false,
                 "priceRoundingValue": ".99",
                 "showDiscountBadge": true
@@ -144,7 +144,7 @@ def update_bundle():
                 "showSubtitle": true,
                 "isMostPopular": false,
                 "showMostPopular": false,
-                "mostPopularText": "Most Popular",
+                "mostPopularText": "Recommended",
                 "priceRounding": false,
                 "priceRoundingValue": ".99",
                 "showDiscountBadge": true

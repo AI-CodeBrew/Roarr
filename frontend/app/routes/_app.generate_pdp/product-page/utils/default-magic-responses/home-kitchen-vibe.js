@@ -17,10 +17,10 @@ export const HOME_KITCHEN_VIBE_DEFAULT_MAGIC_RESPONSES = {
     marquee_text_2: "Pour-Over",
     marquee_text_3: "Daily Ritual",
 
-    bento_stat_1: "98%",
-    bento_stat_description_1: "Customers rate this pick for quality, look, and everyday usefulness.",
-    bento_stat_2: "4.9",
-    bento_stat_description_2: "Average star rating from recent shoppers in this category.",
+    bento_stat_1: "Daily",
+    bento_stat_description_1: "Made for everyday use, at home or on the go.",
+    bento_stat_2: "1-step",
+    bento_stat_description_2: "Simple to set up and easy to care for.",
 
     product_question_1: "How do I care for it?",
     product_question_1_answer: "Wipe clean as needed and store away from moisture when not in use.",

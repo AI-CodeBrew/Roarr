@@ -4,7 +4,7 @@ import { handleImageError } from './utils';
 import EditableImage from './EditableImage';
 
 /**
- * Loved by Everyone Section component
+ * Image carousel section component
  */
 const LovedByEveryoneSection = ({ content, inlineEdit }) => {
   const [lovedByEveryoneIndex, setLovedByEveryoneIndex] = useState(0);
@@ -22,7 +22,7 @@ const LovedByEveryoneSection = ({ content, inlineEdit }) => {
     <div style={{ backgroundColor: '#ffffff', padding: '8px 16px' }}>
       <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
         <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#000000', textAlign: 'center', marginBottom: '16px' }}>
-          Loved by Everyone!
+          See it in action
         </h2>
 
         {/* Mobile Carousel */}
@@ -42,10 +42,10 @@ const LovedByEveryoneSection = ({ content, inlineEdit }) => {
                   <div style={{ aspectRatio: '1 / 1', borderRadius: '8px', overflow: 'hidden', position: 'relative' }}>
                     <EditableImage
                       enabled={editEnabled}
-                      label={`Loved By Image ${index + 1}`}
+                      label={`Carousel image ${index + 1}`}
                       badge="Image"
                       src={imageUrl || ''}
-                      alt={`Loved by everyone ${index + 1}`}
+                      alt={`Gallery image ${index + 1}`}
                       imageKey={imageKey}
                       pageId={inlineEdit?.pageId || null}
                       referenceImages={content.reference_images || []}
@@ -55,7 +55,7 @@ const LovedByEveryoneSection = ({ content, inlineEdit }) => {
                         {imageUrl ? (
                           <img
                             src={imageUrl}
-                            alt={`Loved by everyone ${index + 1}`}
+                            alt={`Gallery image ${index + 1}`}
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             onError={handleImageError}
                           />

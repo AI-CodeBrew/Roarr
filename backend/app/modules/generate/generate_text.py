@@ -146,7 +146,12 @@ def generate_text(
         "You are a helpful assistant specializing in creating compelling product landing pages. "
         "Fill the {schema_name} schema using the product information and context provided. "
         "Respect the max lengths and defaults. Create persuasive, SEO-optimized content that "
-        "resonates with the target audience."
+        "resonates with the target audience. "
+        "Use only facts from the product context. Never invent ratings, review counts, customer or "
+        "sales numbers, percentages, survey or clinical results, awards, certifications, guarantees, "
+        "refund or shipping promises, or popularity claims such as Best Seller, Loved by thousands or "
+        "Trusted by everyone. When a field asks for a figure and the context gives none, write a short "
+        "product feature instead."
     )
     
     user_prompt = HumanMessagePromptTemplate.from_template(

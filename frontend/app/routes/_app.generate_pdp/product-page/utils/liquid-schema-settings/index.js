@@ -360,7 +360,7 @@ export const NEW_FAQ_BLOCK = {
         question_1: "When will my order ship?",
         answer_1: "<p>We process orders quickly to ensure timely shipping. Once your order is dispatched, you'll receive a confirmation email with tracking details.</p>",
         question_2: "What is your return policy?",
-        answer_2: "<p>We offer a 30-day money-back guarantee. If you're not satisfied, contact our support team for a hassle-free return.</p>",
+        answer_2: "<p>Please see our refund policy for details on returns and exchanges.</p>",
         question_3: "How can I track my order?",
         answer_3: "<p>After your order ships, you'll receive an email with a tracking number. You can also log into your account to see order status.</p>",
         question_4: "",
@@ -492,13 +492,13 @@ export const HEADING_SUBHEADING_BLOCK = {
         background_color: "#ffffff",
         background_opacity: 10,
         show_heading_subheading: true,
-        heading: "Loved by thousands",
-        subheading: "Discover why people trust our products.",
+        heading: "Take a closer look",
+        subheading: "A quick look at what this product offers.",
         show_highlights: false,
         marquee_speed: 20,
         highlights_border_radius: 24,
-        heading_start: "Harness nature's power with our",
-        heading_italic: "skincare."
+        heading_start: "Key features of our",
+        heading_italic: "product."
     }
 };
 
@@ -557,7 +557,7 @@ export const LOVED_BY_EVERYONE_BLOCK = {
         show_background: true,
         background_color: "#ffffff",
         background_opacity: 10,
-        heading: "Loved by Everyone!",
+        heading: "See it in action",
         subheading: "",
         image_1: "",
         image_2: "",

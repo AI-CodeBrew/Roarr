@@ -97,12 +97,12 @@ export const SINGLE_PRODUCT_HOME_SETTINGS = {
         heading: "THE IDEAL SHAPE OF THE EYEBROWS IS YOUR OWN",
         text_1: "SAYEAH BEAUTY eyebrow pencil is designed to emphasize and set this beauty.",
         text_2: "The thin tip and rich color help you draw contours and realistic hair strokes for a naturally polished look.",
-        feature_1_stat: "12K+",
-        feature_1_text: "Happy customers",
-        feature_2_stat: "24H",
-        feature_2_text: "Long-lasting hold",
-        feature_3_stat: "4.9",
-        feature_3_text: "Average rating",
+        feature_1_stat: "",
+        feature_1_text: "",
+        feature_2_stat: "",
+        feature_2_text: "",
+        feature_3_stat: "",
+        feature_3_text: "",
         heading_transform: "uppercase",
         heading_size_desktop: 42,
         heading_size_mobile: 28,
@@ -534,7 +534,7 @@ export const SINGLE_PRODUCT_HOME_SETTINGS = {
             {
                 type: "trust_badges",
                 settings: {
-                    trust_1: "Orders over $50 ship free",
+                    trust_1: "Secure checkout",
                     trust_2: "30 day returns"
                 }
             },
@@ -656,7 +656,7 @@ export const SINGLE_PRODUCT_HOME_SETTINGS = {
         watermark_color: "#ffffff",
 
         // Button Settings
-        btn_label: "Shop Best Sellers",
+        btn_label: "Shop All",
         btn_link: "shopify://products/benvoro™-pro-ear-cleaner",
 
         // Media

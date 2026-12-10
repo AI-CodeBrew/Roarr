@@ -220,7 +220,7 @@
 
         <div class="ps-vendor">{% if product != blank %}{{ product.vendor }}{% else %}BRAND NAME{% endif %}</div>
         <h3 style="margin:0px;">{% if product != blank %}{{ product.title }}{% else %}Product Title Here{% endif %}</h3>
-        {% if section.settings.show_stars %}<div class="ps-stars">★★★★★ ({{ section.settings.review_count_manual }})</div>{% endif %}
+        {%- assign ps_rating = product.metafields.reviews.rating.value -%}{% if section.settings.show_stars and ps_rating != blank and ps_rating.scale_max > 0 %}{%- assign ps_stars = ps_rating.rating | times: 5.0 | divided_by: ps_rating.scale_max | round -%}{%- assign ps_count = product.metafields.reviews.rating_count.value | default: product.metafields.reviews.rating_count -%}<div class="ps-stars" role="img" aria-label="{{ ps_rating.rating | round: 1 }} / {{ ps_rating.scale_max }}">{% for i in (1..5) %}{% if i <= ps_stars %}★{% else %}☆{% endif %}{% endfor %}{% if ps_count != blank %} ({{ ps_count }}){% endif %}</div>{% endif %}
         <div class="ps-price">{% if product != blank %}From {{ product.price | money }}{% else %}From $90.00{% endif %}</div>
         {% if section.settings.show_btn %}<a href="{{ product.url | default: '#' }}" class="roarr-button">{{ section.settings.btn_label }}</a>{% endif %}
       </div>
@@ -313,10 +313,10 @@
     { "type": "text", "id": "video_url", "label": "MP4 Video URL" },
     { "type": "header", "content": "Column 2: Product" },
     { "type": "product", "id": "product", "label": "Select Product" },
-    { "type": "checkbox", "id": "show_float_badge", "label": "Show 'Best Seller' Badge", "default": true },
-    { "type": "text", "id": "float_badge_text", "label": "Badge Text", "default": "BEST SELLER" },
-    { "type": "checkbox", "id": "show_stars", "label": "Show Star Rating", "default": true },
-    { "type": "text", "id": "review_count_manual", "label": "Manual Review Count", "default": "5" },
+    { "type": "checkbox", "id": "show_float_badge", "label": "Show Badge", "default": true },
+    { "type": "text", "id": "float_badge_text", "label": "Badge Text", "default": "FEATURED" },
+    { "type": "checkbox", "id": "show_stars", "label": "Show Star Rating", "default": false, "info": "Uses the product's rating from a reviews app. Hidden when there are no ratings." },
+    { "type": "text", "id": "review_count_manual", "label": "Manual Review Count", "info": "Not shown. The count comes from your reviews app." },
     { "type": "header", "content": "Column 2: Pill Badge" },
     { "type": "checkbox", "id": "show_pill", "label": "Show Pill Badge", "default": true },
     { "type": "text", "id": "pill_text", "label": "Pill Text", "default": "Cruelty-free" },

@@ -17,10 +17,10 @@ export const FASHION_DEFAULT_MAGIC_RESPONSES = {
         "marquee_text_2": "Luxurious Finish",
         "marquee_text_3": "Timeless Appeal",
     
-        "bento_stat_1": "98%",
-        "bento_stat_description_1": "Customer satisfaction with the sparkle and quality of our jewelry.",
-        "bento_stat_2": "15+",
-        "bento_stat_description_2": "Years of experience crafting the most stunning jewelry pieces.",
+        "bento_stat_1": "18k",
+        "bento_stat_description_1": "Gold-plated finish that keeps its shine with gentle care.",
+        "bento_stat_2": "925",
+        "bento_stat_description_2": "Sterling silver base that is comfortable for everyday wear.",
     
         "product_question_1": "How should I care for it?",
         "product_question_1_answer": "Wipe clean with a soft cloth; avoid water and lotions.",

@@ -45,7 +45,7 @@ const ProvenResultsSection = ({ content, inlineEdit }) => {
                       label={`Proven Results Image ${index + 1}`}
                       badge="Image"
                       src={imageUrl || ''}
-                      alt={`Loved by everyone ${index + 1}`}
+                      alt={`Gallery image ${index + 1}`}
                       imageKey={imageKey}
                       pageId={inlineEdit?.pageId || null}
                       referenceImages={content.reference_images || []}
@@ -55,7 +55,7 @@ const ProvenResultsSection = ({ content, inlineEdit }) => {
                         {imageUrl ? (
                           <img
                             src={imageUrl}
-                            alt={`Loved by everyone ${index + 1}`}
+                            alt={`Gallery image ${index + 1}`}
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             onError={handleImageError}
                           />

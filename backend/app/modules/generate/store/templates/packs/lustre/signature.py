@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 class HomePageLustreStore(BaseModel):
     """Home page fields for the Lustre pack (multi product)."""
 
-    marquee_text_1: str = Field(description="Scrolling strip phrase 1, a store benefit. 3 to 6 words. Example: Free shipping and returns.")
+    marquee_text_1: str = Field(description="Scrolling strip phrase 1, a store or product benefit. 3 to 6 words. Example: Thoughtfully made pieces. No shipping, return or guarantee promises the context does not state.")
     marquee_text_2: str = Field(description="Scrolling strip phrase 2, a different benefit. 3 to 6 words.")
     marquee_text_3: str = Field(description="Scrolling strip phrase 3, a different benefit. 3 to 6 words.")
     marquee_text_4: str = Field(description="Scrolling strip phrase 4, a different benefit. 3 to 6 words.")
@@ -43,10 +43,10 @@ class HomePageLustreStore(BaseModel):
     split_heading: str = Field(description="Heading beside the large portrait image. 4 to 6 words.")
     split_text: str = Field(description="Short paragraph beside the large portrait image. 22 to 30 words.")
 
-    service_1_title: str = Field(description="Service column 1 title, about shipping. 2 to 3 words.")
-    service_1_text: str = Field(description="Service column 1 line. 3 to 6 words.")
-    service_2_title: str = Field(description="Service column 2 title, about refunds or quality. 2 to 3 words.")
-    service_2_text: str = Field(description="Service column 2 line. 3 to 6 words.")
+    service_1_title: str = Field(description="Service column 1 title, about shipping, with no promise the store has not made. 2 to 3 words.")
+    service_1_text: str = Field(description="Service column 1 line. 3 to 6 words, with no made-up thresholds or times.")
+    service_2_title: str = Field(description="Service column 2 title, about refunds or quality, with no guarantee the store has not made. 2 to 3 words.")
+    service_2_text: str = Field(description="Service column 2 line. 3 to 6 words, with no made-up refund periods.")
     service_3_title: str = Field(description="Service column 3 title, about offers. 2 to 3 words.")
     service_3_text: str = Field(description="Service column 3 line. 3 to 6 words.")
     service_4_title: str = Field(description="Service column 4 title, about customer support. 2 to 3 words.")

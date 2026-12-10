@@ -460,7 +460,7 @@
         "eyebrow_size": 15,
         "watermark_text": "",
         "watermark_color": "#000000",
-        "btn_label": "Shop Best Sellers",
+        "btn_label": "Shop All",
         "btn_link": "shopify://products/benvoro™-pro-ear-cleaner",
         "padding_top": 60,
         "padding_bottom": 60
@@ -581,7 +581,7 @@
         "video_url": "",
         "product": "",
         "show_float_badge": true,
-        "float_badge_text": "BEST SELLER",
+        "float_badge_text": "FEATURED",
         "show_stars": false,
         "review_count_manual": "",
         "show_pill": true,

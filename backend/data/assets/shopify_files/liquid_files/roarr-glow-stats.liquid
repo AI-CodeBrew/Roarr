@@ -1,16 +1,18 @@
 {%- capture kl_rtl_html -%}
 {%- assign m = product.metafields.roarr -%}
-{%- assign s1 = m.bento_stat_1.value | default: m.bento_stat_1 | default: '100%' -%}
-{%- assign d1 = m.bento_stat_description_1.value | default: m.bento_stat_description_1 | default: 'showed visibly improved hydration' -%}
-{%- assign s2 = m.bento_stat_2.value | default: m.bento_stat_2 | default: '95%' -%}
-{%- assign d2 = m.bento_stat_description_2.value | default: m.bento_stat_description_2 | default: 'agree skin looks more nourished' -%}
-{%- assign s3 = m.stats_section_point_1_heading.value | default: m.stats_section_point_1_heading | default: '97%' -%}
-{%- assign d3 = m.stats_section_point_1_desc.value | default: m.stats_section_point_1_desc | default: 'agree skin feels smoother and softer' -%}
+{%- assign s1 = m.bento_stat_1.value | default: m.bento_stat_1 -%}
+{%- assign d1 = m.bento_stat_description_1.value | default: m.bento_stat_description_1 -%}
+{%- assign s2 = m.bento_stat_2.value | default: m.bento_stat_2 -%}
+{%- assign d2 = m.bento_stat_description_2.value | default: m.bento_stat_description_2 -%}
+{%- assign s3 = m.stats_section_point_1_heading.value | default: m.stats_section_point_1_heading -%}
+{%- assign d3 = m.stats_section_point_1_desc.value | default: m.stats_section_point_1_desc -%}
+{%- if s1 != blank or s2 != blank or s3 != blank -%}
 <section class="gl-stats">
-  <div><strong>{{ s1 }}</strong><p>{{ d1 }}</p></div>
-  <div><strong>{{ s2 }}</strong><p>{{ d2 }}</p></div>
-  <div><strong>{{ s3 }}</strong><p>{{ d3 }}</p></div>
+  {%- if s1 != blank -%}<div><strong>{{ s1 }}</strong>{%- if d1 != blank -%}<p>{{ d1 }}</p>{%- endif -%}</div>{%- endif -%}
+  {%- if s2 != blank -%}<div><strong>{{ s2 }}</strong>{%- if d2 != blank -%}<p>{{ d2 }}</p>{%- endif -%}</div>{%- endif -%}
+  {%- if s3 != blank -%}<div><strong>{{ s3 }}</strong>{%- if d3 != blank -%}<p>{{ d3 }}</p>{%- endif -%}</div>{%- endif -%}
 </section>
+{%- endif -%}
 <style>
   .gl-stats { background: #D6E6C6; color: #222; font-family: "DM Sans", sans-serif; display: grid; grid-template-columns: repeat(3, 1fr); }
   .gl-stats div { padding: 48px 24px; text-align: center; }
