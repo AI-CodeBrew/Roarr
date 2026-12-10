@@ -101,3 +101,5 @@ Thumbs.db
 
 # Prebuilt demo HTML (generated locally, uploaded to S3)
 scripts/demo-preview-out/
+.vercel
+.env*
